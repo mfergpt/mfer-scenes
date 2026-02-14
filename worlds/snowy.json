@@ -1,0 +1,29 @@
+{
+  "name": "snowy",
+  "description": "Cold winter night. Contemplative atmosphere.",
+  "background": "#374357",
+  "envMap": "skyboxes/studio_small_09_1k.hdr",
+  "envMapIntensity": 0.8,
+  "lighting": "moody",
+  "ground": {
+    "type": "solid",
+    "color": "0x778aab",
+    "size": 30,
+    "roughness": 0.9
+  },
+  "fog": 0.025,
+  "camera": {
+    "position": [
+      0,
+      2.5,
+      5
+    ],
+    "target": [
+      0,
+      1.2,
+      0
+    ],
+    "autoRotate": false
+  },
+  "exposure": 1.0
+}

@@ -1,0 +1,77 @@
+{
+  "name": "industrial",
+  "description": "Industrial sunset \u2014 epic moments, dramatic reveals, war room vibes",
+  "skybox": "skyboxes/industrial_sunset_02_puresky_1k.hdr",
+  "fog": 0.008,
+  "lighting": {
+    "ambient": {
+      "color": "0xff8844",
+      "intensity": 2.1
+    },
+    "hemi": {
+      "sky": "0xffaa55",
+      "ground": "0x443322",
+      "intensity": 2.0
+    },
+    "key": {
+      "color": "0xff6622",
+      "intensity": 6.8,
+      "pos": [
+        -4,
+        5,
+        6
+      ],
+      "shadow": true
+    },
+    "fill": {
+      "color": "0x5555bb",
+      "intensity": 2.1,
+      "pos": [
+        3,
+        3,
+        -2
+      ]
+    },
+    "rim": {
+      "color": "0xff8844",
+      "intensity": 2.7,
+      "pos": [
+        0,
+        3,
+        -4
+      ]
+    },
+    "points": [
+      {
+        "color": "0xff6633",
+        "intensity": 2.1,
+        "pos": [
+          0,
+          2,
+          5
+        ],
+        "distance": 16.0
+      }
+    ]
+  },
+  "ground": {
+    "type": "solid",
+    "color": "0x5f5a5a",
+    "size": 30,
+    "roughness": 0.9
+  },
+  "camera": {
+    "position": [
+      0,
+      2.5,
+      5.5
+    ],
+    "target": [
+      0,
+      1.2,
+      0
+    ],
+    "autoRotate": false
+  },
+  "exposure": 1.0
+}

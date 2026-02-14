@@ -1,0 +1,26 @@
+{"event":"clear","sleep":0.3}
+{"event":"camera","pos":{"x":0,"y":3,"z":6},"lookAt":{"x":0,"y":1,"z":0},"duration":800,"sleep":0.5}
+{"event":"spawn","id":"bull","model":"worker-4000","animation":"Standing_Idle","pos":{"x":-5,"y":0,"z":0.4},"rotation":1.57,"silent":true,"sleep":0.1}
+{"event":"move","id":"bull","x":-1.5,"z":0.4,"speed":0.5,"sleep":3.5}
+{"event":"spawn","id":"bear","model":"worker-2000","animation":"Thinking_While_Standing","pos":{"x":5,"y":0,"z":0.4},"rotation":-1.57,"silent":true,"sleep":0.1}
+{"event":"move","id":"bear","x":1.5,"z":0.4,"speed":0.5,"sleep":3.5}
+{"event":"face","id":"bull","target":"bear","sleep":0.2}
+{"event":"face","id":"bear","target":"bull","sleep":0.2}
+{"event":"camera","pos":{"x":0,"y":2.2,"z":4.5},"lookAt":{"x":0,"y":1.2,"z":0.2},"duration":600,"sleep":0.5}
+{"event":"camera","pos":{"x":-1,"y":2,"z":3.5},"lookAt":{"x":-1.5,"y":1.2,"z":0.3},"duration":400,"sleep":0.3}
+{"event":"anim","id":"bull","animation":"Big_Vegas_Pointing_Gesture","sleep":0.3}
+{"event":"say","id":"bull","text":"eth is going to 10k this cycle","duration":2000,"sleep":2.3}
+{"event":"anim","id":"bear","animation":"Standing_Arguing_With_Another_Person","sleep":0.3}
+{"event":"camera","pos":{"x":1,"y":2,"z":3.5},"lookAt":{"x":1.5,"y":1.2,"z":0.3},"duration":400,"sleep":0.3}
+{"event":"say","id":"bear","text":"bro we're literally in a recession","duration":2000,"sleep":2.3}
+{"event":"anim","id":"bull","animation":"Thoughtfully_Nodding_Head_Yes","sleep":0.3}
+{"event":"camera","pos":{"x":-1,"y":2,"z":3.5},"lookAt":{"x":-1.5,"y":1.2,"z":0.3},"duration":400,"sleep":0.3}
+{"event":"anim","id":"bull","animation":"Boxing_Taunt","sleep":0.3}
+{"event":"say","id":"bull","text":"recession is priced in. up only from here","duration":2200,"sleep":2.5}
+{"event":"anim","id":"bear","animation":"Showing_Frustration_After_A_Loss","sleep":0.3}
+{"event":"camera","pos":{"x":1,"y":2,"z":3.5},"lookAt":{"x":1.5,"y":1.2,"z":0.3},"duration":400,"sleep":0.3}
+{"event":"say","id":"bear","text":"you said that at 4k too","duration":1500,"sleep":1.8}
+{"event":"camera","pos":{"x":0,"y":2.5,"z":5},"lookAt":{"x":0,"y":1,"z":0},"duration":500,"sleep":0.3}
+{"event":"anim","id":"bull","animation":"Hard_Head_Nod_Yes","sleep":0.5}
+{"event":"anim","id":"bear","animation":"Covering_Face_In_Shame_After_Defeat","sleep":0.3}
+{"event":"say","id":"bull","text":"...and i was right o-'","duration":1500,"sleep":2.0}

@@ -1,0 +1,77 @@
+{
+  "name": "dawn",
+  "description": "Golden dawn/sunrise \u2014 hopeful moments, new beginnings, pump announcements",
+  "skybox": "skyboxes/kiara_1_dawn_1k.hdr",
+  "fog": 0.008,
+  "lighting": {
+    "ambient": {
+      "color": "0xffcc88",
+      "intensity": 2.4
+    },
+    "hemi": {
+      "sky": "0xffd4a0",
+      "ground": "0x665533",
+      "intensity": 2.1
+    },
+    "key": {
+      "color": "0xffaa44",
+      "intensity": 6.8,
+      "pos": [
+        -5,
+        4,
+        8
+      ],
+      "shadow": true
+    },
+    "fill": {
+      "color": "0x88aaff",
+      "intensity": 2.1,
+      "pos": [
+        3,
+        3,
+        -2
+      ]
+    },
+    "rim": {
+      "color": "0xffcc66",
+      "intensity": 2.7,
+      "pos": [
+        0,
+        3,
+        -4
+      ]
+    },
+    "points": [
+      {
+        "color": "0xffbb55",
+        "intensity": 2.1,
+        "pos": [
+          0,
+          2,
+          5
+        ],
+        "distance": 16.0
+      }
+    ]
+  },
+  "ground": {
+    "type": "solid",
+    "color": "0x87735a",
+    "size": 30,
+    "roughness": 0.85
+  },
+  "camera": {
+    "position": [
+      0,
+      2.5,
+      5.5
+    ],
+    "target": [
+      0,
+      1.2,
+      0
+    ],
+    "autoRotate": false
+  },
+  "exposure": 1.0
+}

@@ -1,0 +1,27 @@
+{
+  "name": "countryside",
+  "description": "Partly cloudy open field. Chill daytime outdoor vibes.",
+  "skybox": "skyboxes/kloofendal_48d_partly_cloudy_puresky_1k.hdr",
+  "envMap": "skyboxes/kloofendal_48d_partly_cloudy_puresky_1k.hdr",
+  "envMapIntensity": 1.5,
+  "lighting": "bright",
+  "ground": {
+    "type": "plane",
+    "color": "0x87b16e",
+    "size": 30
+  },
+  "camera": {
+    "position": [
+      0,
+      2.5,
+      5
+    ],
+    "target": [
+      0,
+      1.2,
+      0
+    ],
+    "autoRotate": false
+  },
+  "exposure": 1.0
+}

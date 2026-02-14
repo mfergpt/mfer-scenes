@@ -1,0 +1,160 @@
+{
+  "name": "moon",
+  "description": "Lunar surface \u2014 we're going to the moon content",
+  "background": "#1e1e27",
+  "skybox": "skyboxes/moonlit_golf_1k.hdr",
+  "lighting": {
+    "ambient": {
+      "color": "0x2d2d48",
+      "intensity": 1.4
+    },
+    "hemi": {
+      "sky": "0x111133",
+      "ground": "0x0a0a0a",
+      "intensity": 1.0
+    },
+    "key": {
+      "color": "0xeeeeff",
+      "intensity": 4.1,
+      "pos": [
+        5,
+        8,
+        -3
+      ],
+      "shadow": true
+    },
+    "fill": {
+      "color": "0x223366",
+      "intensity": 1.4,
+      "pos": [
+        -3,
+        2,
+        3
+      ]
+    },
+    "rim": {
+      "color": "0x6688cc",
+      "intensity": 1.4,
+      "pos": [
+        0,
+        3,
+        -4
+      ]
+    }
+  },
+  "ground": {
+    "type": "solid",
+    "color": "0x7a7a96",
+    "size": 30,
+    "roughness": 0.95
+  },
+  "primitives": [
+    {
+      "shape": "sphere",
+      "size": [
+        0.4,
+        16,
+        16
+      ],
+      "color": "0xc8c8c8",
+      "position": [
+        -3,
+        0.4,
+        -2
+      ],
+      "roughness": 0.9
+    },
+    {
+      "shape": "sphere",
+      "size": [
+        0.25,
+        12,
+        12
+      ],
+      "color": "0xc8c8c8",
+      "position": [
+        2.5,
+        0.25,
+        -1
+      ],
+      "roughness": 0.9
+    },
+    {
+      "shape": "sphere",
+      "size": [
+        0.6,
+        16,
+        16
+      ],
+      "color": "0xc8c8c8",
+      "position": [
+        4,
+        0.6,
+        -3
+      ],
+      "roughness": 0.9
+    },
+    {
+      "shape": "sphere",
+      "size": [
+        2.5,
+        32,
+        32
+      ],
+      "color": "0xa6ffff",
+      "position": [
+        -6,
+        10,
+        -15
+      ],
+      "emissive": "0x2244aa",
+      "emissiveIntensity": 0.3
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.02,
+        0.02,
+        2.5,
+        8
+      ],
+      "color": "0xffffff",
+      "position": [
+        1,
+        1.25,
+        -1.5
+      ],
+      "metalness": 0.5
+    },
+    {
+      "shape": "plane",
+      "size": [
+        0.8,
+        0.5
+      ],
+      "color": "0xffa6a6",
+      "position": [
+        1.05,
+        2.3,
+        -1.5
+      ],
+      "roughness": 0.8,
+      "doubleSide": true
+    }
+  ],
+  "camera": {
+    "position": [
+      0,
+      2.5,
+      6
+    ],
+    "target": [
+      0,
+      1,
+      0
+    ],
+    "autoRotate": true,
+    "autoRotateSpeed": 0.15
+  },
+  "exposure": 1.0
+}

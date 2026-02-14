@@ -1,0 +1,279 @@
+{
+  "name": "bar",
+  "description": "Dimly lit bar with counter, stools, and neon accents. Late night convos, chill vibes.",
+  "background": "#302c3a",
+  "fog": 0.02,
+  "envMap": "skyboxes/studio_small_09_1k.hdr",
+  "envMapIntensity": 0.8,
+  "lighting": "warm",
+  "ground": {
+    "type": "plane",
+    "color": "0x63566a",
+    "size": 20
+  },
+  "primitives": [
+    {
+      "shape": "plane",
+      "size": [
+        16,
+        5
+      ],
+      "color": "0x796c89",
+      "position": [
+        0,
+        2.5,
+        -4
+      ],
+      "roughness": 0.9,
+      "doubleSide": true
+    },
+    {
+      "shape": "plane",
+      "size": [
+        8,
+        5
+      ],
+      "color": "0x796c89",
+      "position": [
+        -5,
+        2.5,
+        0
+      ],
+      "rotation": [
+        0,
+        1.5708,
+        0
+      ],
+      "roughness": 0.9,
+      "doubleSide": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        6,
+        1.1,
+        0.5
+      ],
+      "color": "0xa37979",
+      "position": [
+        0,
+        0.55,
+        -2.5
+      ],
+      "roughness": 0.25,
+      "metalness": 0.2
+    },
+    {
+      "shape": "box",
+      "size": [
+        6,
+        0.04,
+        0.6
+      ],
+      "color": "0xcc9696",
+      "position": [
+        0,
+        1.12,
+        -2.5
+      ],
+      "roughness": 0.15,
+      "metalness": 0.5
+    },
+    {
+      "shape": "box",
+      "size": [
+        6,
+        0.06,
+        0.1
+      ],
+      "color": "0xff8eff",
+      "position": [
+        0,
+        0.02,
+        -2.2
+      ],
+      "emissive": "0xff2266",
+      "emissiveIntensity": 2.0
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.12,
+        0.12,
+        0.65,
+        8
+      ],
+      "color": "0xbababa",
+      "position": [
+        -1.5,
+        0.32,
+        -1.5
+      ],
+      "metalness": 0.6,
+      "roughness": 0.3
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.2,
+        0.2,
+        0.04,
+        16
+      ],
+      "color": "0xe6e6e6",
+      "position": [
+        -1.5,
+        0.65,
+        -1.5
+      ],
+      "metalness": 0.5
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.12,
+        0.12,
+        0.65,
+        8
+      ],
+      "color": "0xbababa",
+      "position": [
+        0,
+        0.32,
+        -1.5
+      ],
+      "metalness": 0.6,
+      "roughness": 0.3
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.2,
+        0.2,
+        0.04,
+        16
+      ],
+      "color": "0xe6e6e6",
+      "position": [
+        0,
+        0.65,
+        -1.5
+      ],
+      "metalness": 0.5
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.12,
+        0.12,
+        0.65,
+        8
+      ],
+      "color": "0xbababa",
+      "position": [
+        1.5,
+        0.32,
+        -1.5
+      ],
+      "metalness": 0.6,
+      "roughness": 0.3
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.2,
+        0.2,
+        0.04,
+        16
+      ],
+      "color": "0xe6e6e6",
+      "position": [
+        1.5,
+        0.65,
+        -1.5
+      ],
+      "metalness": 0.5
+    },
+    {
+      "shape": "box",
+      "size": [
+        4,
+        0.6,
+        0.08
+      ],
+      "color": "0x363636",
+      "position": [
+        0,
+        3.5,
+        -3.8
+      ],
+      "emissive": "0x6622ff",
+      "emissiveIntensity": 0.8
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.06,
+        0.04,
+        0.18,
+        8
+      ],
+      "color": "0xffffba",
+      "position": [
+        -1.2,
+        1.23,
+        -2.5
+      ],
+      "emissive": "0x886633",
+      "emissiveIntensity": 0.3
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.06,
+        0.04,
+        0.18,
+        8
+      ],
+      "color": "0xffffba",
+      "position": [
+        0.3,
+        1.23,
+        -2.5
+      ],
+      "emissive": "0x886633",
+      "emissiveIntensity": 0.3
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.06,
+        0.04,
+        0.18,
+        8
+      ],
+      "color": "0xffffba",
+      "position": [
+        1.8,
+        1.23,
+        -2.5
+      ],
+      "emissive": "0x886633",
+      "emissiveIntensity": 0.3
+    }
+  ],
+  "camera": {
+    "position": [
+      0,
+      2.5,
+      5
+    ],
+    "target": [
+      0,
+      1.2,
+      -0.5
+    ],
+    "autoRotate": false
+  },
+  "exposure": 1.0
+}

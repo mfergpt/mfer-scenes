@@ -1,0 +1,27 @@
+{
+  "name": "wasteland",
+  "description": "Post-apocalyptic wasteland with dramatic clouds. Moody, desolate vibes.",
+  "skybox": "skyboxes/wasteland_clouds_puresky_1k.hdr",
+  "envMap": "skyboxes/wasteland_clouds_puresky_1k.hdr",
+  "envMapIntensity": 1.5,
+  "lighting": "sunset",
+  "ground": {
+    "type": "plane",
+    "color": "0xaf9169",
+    "size": 30
+  },
+  "camera": {
+    "position": [
+      0,
+      2.5,
+      5
+    ],
+    "target": [
+      0,
+      1.2,
+      0
+    ],
+    "autoRotate": false
+  },
+  "exposure": 1.0
+}

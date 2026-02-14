@@ -1,0 +1,14 @@
+{"event":"clear","sleep":0.3}
+{"event":"camera","pos":{"x":1.5,"y":2.5,"z":5},"lookAt":{"x":0.5,"y":1,"z":0},"duration":500,"sleep":0.5}
+{"event":"spawn","id":"m1","model":"worker-6439","animation":"Sitting_At_A_Computer_And_Typing","pos":{"x":1.5,"y":0,"z":0.5},"silent":true,"sleep":1.0}
+{"event":"camera","pos":{"x":1,"y":2,"z":3.5},"lookAt":{"x":1.5,"y":1.2,"z":0.5},"duration":800,"sleep":0.3}
+{"event":"say","id":"m1","text":"just mass bought the dip","duration":1800,"sleep":2.0}
+{"event":"camera","pos":{"x":2,"y":1.8,"z":3},"lookAt":{"x":1.5,"y":1.3,"z":0.5},"duration":500,"sleep":0.3}
+{"event":"anim","id":"m1","animation":"Being_Terrified_While_Standing","sleep":0.5}
+{"event":"say","id":"m1","text":"wait why is it still dipping","duration":1500,"sleep":1.8}
+{"event":"camera","pos":{"x":0.5,"y":2.5,"z":4},"lookAt":{"x":1,"y":1,"z":0.5},"duration":400,"sleep":0.2}
+{"event":"anim","id":"m1","animation":"Covering_Face_In_Shame_After_Defeat","sleep":0.5}
+{"event":"say","id":"m1","text":"oh no","duration":1000,"sleep":1.5}
+{"event":"camera","pos":{"x":1.5,"y":2,"z":3},"lookAt":{"x":1.5,"y":1.3,"z":0.5},"duration":300,"sleep":0.2}
+{"event":"anim","id":"m1","animation":"Male_Cheering_With_Two_Fists_Pump","sleep":0.3}
+{"event":"say","id":"m1","text":"jk we're pumping","duration":1500,"sleep":2.0}

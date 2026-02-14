@@ -1,0 +1,120 @@
+{
+  "name": "rooftop",
+  "description": "City rooftop at night \u2014 dramatic conversations, reveals, confrontations",
+  "skybox": "skyboxes/rooftop_night_1k.hdr",
+  "fog": 0.01,
+  "lighting": {
+    "ambient": {
+      "color": "0x1a2244",
+      "intensity": 2.1
+    },
+    "hemi": {
+      "sky": "0x2a3366",
+      "ground": "0x151525",
+      "intensity": 1.7
+    },
+    "key": {
+      "color": "0xaabbff",
+      "intensity": 5.4,
+      "pos": [
+        3,
+        8,
+        4
+      ],
+      "shadow": true
+    },
+    "fill": {
+      "color": "0x6644aa",
+      "intensity": 2.1,
+      "pos": [
+        -3,
+        3,
+        2
+      ]
+    },
+    "rim": {
+      "color": "0x4466cc",
+      "intensity": 2.7,
+      "pos": [
+        0,
+        3,
+        -4
+      ]
+    },
+    "points": [
+      {
+        "color": "0xff6633",
+        "intensity": 2.7,
+        "pos": [
+          -4,
+          1,
+          -2
+        ],
+        "distance": 10.0
+      },
+      {
+        "color": "0x3388ff",
+        "intensity": 2.1,
+        "pos": [
+          0,
+          2,
+          5
+        ],
+        "distance": 13.0
+      }
+    ]
+  },
+  "ground": {
+    "type": "solid",
+    "color": "0x8787a2",
+    "size": 20,
+    "roughness": 0.9,
+    "metalness": 0.05
+  },
+  "primitives": [
+    {
+      "shape": "box",
+      "size": [
+        0.6,
+        0.8,
+        0.6
+      ],
+      "color": "0x84849e",
+      "position": [
+        -3,
+        0.4,
+        -1
+      ],
+      "roughness": 0.9
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.8,
+        0.5,
+        0.8
+      ],
+      "color": "0x84849e",
+      "position": [
+        3.5,
+        0.25,
+        0.5
+      ],
+      "roughness": 0.9
+    }
+  ],
+  "camera": {
+    "position": [
+      0,
+      2.5,
+      5.5
+    ],
+    "target": [
+      0,
+      1.2,
+      0
+    ],
+    "autoRotate": false
+  },
+  "exposure": 1.0
+}

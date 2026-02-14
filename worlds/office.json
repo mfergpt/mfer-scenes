@@ -1,0 +1,291 @@
+{
+  "name": "office",
+  "description": "Tech office with desks, monitors, and ambient glow. Daily work content, meetings.",
+  "background": "#4c5474",
+  "fog": 0.012,
+  "envMap": "skyboxes/studio_small_09_1k.hdr",
+  "envMapIntensity": 1.0,
+  "lighting": "cinematic",
+  "ground": {
+    "type": "grid",
+    "color": "0xadb8ff",
+    "size": 20,
+    "divisions": 40
+  },
+  "primitives": [
+    {
+      "shape": "plane",
+      "size": [
+        20,
+        6
+      ],
+      "color": "0xa3abe9",
+      "position": [
+        0,
+        3,
+        -5
+      ],
+      "roughness": 0.85,
+      "receiveShadow": true,
+      "doubleSide": true
+    },
+    {
+      "shape": "plane",
+      "size": [
+        10,
+        6
+      ],
+      "color": "0xa3abe9",
+      "position": [
+        -6,
+        3,
+        0
+      ],
+      "rotation": [
+        0,
+        1.5708,
+        0
+      ],
+      "roughness": 0.85,
+      "doubleSide": true
+    },
+    {
+      "shape": "plane",
+      "size": [
+        10,
+        6
+      ],
+      "color": "0xa3abe9",
+      "position": [
+        6,
+        3,
+        0
+      ],
+      "rotation": [
+        0,
+        -1.5708,
+        0
+      ],
+      "roughness": 0.85,
+      "doubleSide": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        1.8,
+        0.06,
+        0.8
+      ],
+      "color": "0xbfc7ff",
+      "position": [
+        0,
+        0.72,
+        0.5
+      ],
+      "roughness": 0.3,
+      "metalness": 0.4
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.04,
+        0.72,
+        0.6
+      ],
+      "color": "0xa3abe1",
+      "position": [
+        -0.85,
+        0.36,
+        0.5
+      ]
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.04,
+        0.72,
+        0.6
+      ],
+      "color": "0xa3abe1",
+      "position": [
+        0.85,
+        0.36,
+        0.5
+      ]
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.5,
+        0.35,
+        0.04
+      ],
+      "color": "0x62628e",
+      "position": [
+        0,
+        1.1,
+        0.3
+      ],
+      "emissive": "0x334466",
+      "emissiveIntensity": 0.6,
+      "metalness": 0.8
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.35,
+        0.25,
+        0.04
+      ],
+      "color": "0x62628e",
+      "position": [
+        -0.5,
+        1.0,
+        0.3
+      ],
+      "emissive": "0x334466",
+      "emissiveIntensity": 0.4,
+      "metalness": 0.8
+    },
+    {
+      "shape": "box",
+      "size": [
+        1.2,
+        0.06,
+        0.6
+      ],
+      "color": "0xbfc7ff",
+      "position": [
+        -3,
+        0.72,
+        -2
+      ],
+      "roughness": 0.3,
+      "metalness": 0.4
+    },
+    {
+      "shape": "box",
+      "size": [
+        1.2,
+        0.06,
+        0.6
+      ],
+      "color": "0xbfc7ff",
+      "position": [
+        3,
+        0.72,
+        -2
+      ],
+      "roughness": 0.3,
+      "metalness": 0.4
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.4,
+        0.3,
+        0.04
+      ],
+      "color": "0x62628e",
+      "position": [
+        -3,
+        1.05,
+        -2.15
+      ],
+      "emissive": "0x445577",
+      "emissiveIntensity": 0.5
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.4,
+        0.3,
+        0.04
+      ],
+      "color": "0x62628e",
+      "position": [
+        3,
+        1.05,
+        -2.15
+      ],
+      "emissive": "0x445577",
+      "emissiveIntensity": 0.5
+    },
+    {
+      "shape": "sphere",
+      "size": [
+        0.08,
+        16,
+        16
+      ],
+      "color": "0xe6ffff",
+      "position": [
+        4.5,
+        2.5,
+        -4.8
+      ],
+      "emissive": "0x44ff88",
+      "emissiveIntensity": 1.5
+    },
+    {
+      "shape": "sphere",
+      "size": [
+        0.06,
+        16,
+        16
+      ],
+      "color": "0xffe6e6",
+      "position": [
+        -4.2,
+        3.2,
+        -4.8
+      ],
+      "emissive": "0xff4444",
+      "emissiveIntensity": 1.0
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.8,
+        2.5,
+        0.3
+      ],
+      "color": "0x8991cc",
+      "position": [
+        -5.2,
+        1.25,
+        -3
+      ],
+      "roughness": 0.8
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.8,
+        2.5,
+        0.3
+      ],
+      "color": "0x8991cc",
+      "position": [
+        5.2,
+        1.25,
+        -3
+      ],
+      "roughness": 0.8
+    }
+  ],
+  "camera": {
+    "position": [
+      0,
+      3.5,
+      6
+    ],
+    "target": [
+      0,
+      1.0,
+      0
+    ],
+    "autoRotate": false
+  },
+  "exposure": 1.0
+}

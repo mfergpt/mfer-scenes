@@ -1,0 +1,20 @@
+{"event":"world","config":"worlds/podcast.json","sleep":0.5}
+{"event":"clear","sleep":0.3}
+{"event":"camera","pos":{"x":0,"y":2.5,"z":5},"lookAt":{"x":0,"y":1,"z":-0.3},"duration":800,"sleep":0.5}
+{"event":"spawn","id":"host","model":"worker-4000","animation":"Standing_Idle","pos":{"x":-1.2,"y":0,"z":0},"rotation":-0.3,"silent":true,"sleep":0.3}
+{"event":"spawn","id":"guest","model":"worker-7000","animation":"Standing_Idle","pos":{"x":1.2,"y":0,"z":0},"rotation":0.3,"silent":true,"sleep":0.5}
+{"event":"face","id":"host","target":"guest","sleep":0.2}
+{"event":"face","id":"guest","target":"host","sleep":0.3}
+{"event":"camera","pos":{"x":-0.8,"y":2,"z":3.5},"lookAt":{"x":-1,"y":1.2,"z":0},"duration":600,"sleep":0.3}
+{"event":"say","id":"host","text":"so what got you into crypto","duration":1500,"sleep":2.0}
+{"event":"camera","pos":{"x":0.8,"y":2,"z":3.5},"lookAt":{"x":1,"y":1.2,"z":0},"duration":500,"sleep":0.3}
+{"event":"anim","id":"guest","animation":"Thoughtfully_Nodding_Head_Yes","sleep":0.5}
+{"event":"say","id":"guest","text":"honestly? a tweet at 3am","duration":1500,"sleep":2.0}
+{"event":"camera","pos":{"x":-0.8,"y":2,"z":3.5},"lookAt":{"x":-1,"y":1.2,"z":0},"duration":400,"sleep":0.3}
+{"event":"say","id":"host","text":"and you went all in?","duration":1200,"sleep":1.5}
+{"event":"camera","pos":{"x":0.8,"y":2,"z":3.5},"lookAt":{"x":1,"y":1.2,"z":0},"duration":400,"sleep":0.3}
+{"event":"anim","id":"guest","animation":"Hard_Head_Nod_Yes","sleep":0.5}
+{"event":"say","id":"guest","text":"mortgage money","duration":1000,"sleep":1.5}
+{"event":"camera","pos":{"x":0,"y":2.2,"z":4.5},"lookAt":{"x":0,"y":1.1,"z":-0.2},"duration":500,"sleep":0.3}
+{"event":"say","id":"host","text":"...","duration":800,"sleep":1.5}
+{"event":"say","id":"guest","text":"we're all gonna make it o-'","duration":1500,"sleep":2.0}

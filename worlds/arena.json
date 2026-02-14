@@ -1,0 +1,273 @@
+{
+  "name": "arena",
+  "description": "Boxing ring / arena with ropes and spotlights. Debates, confrontations, battles.",
+  "background": "#2c2c3a",
+  "fog": 0.015,
+  "envMap": "skyboxes/studio_small_09_1k.hdr",
+  "envMapIntensity": 1.2,
+  "lighting": "neon",
+  "ground": {
+    "type": "plane",
+    "color": "0x8a7984",
+    "size": 20
+  },
+  "primitives": [
+    {
+      "shape": "box",
+      "size": [
+        6,
+        0.15,
+        6
+      ],
+      "color": "0xa38e9e",
+      "position": [
+        0,
+        0.08,
+        -0.5
+      ],
+      "roughness": 0.6
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.06,
+        0.06,
+        1.8,
+        8
+      ],
+      "color": "0xffffff",
+      "position": [
+        -2.8,
+        0.98,
+        -3.3
+      ],
+      "metalness": 0.9,
+      "roughness": 0.1
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.06,
+        0.06,
+        1.8,
+        8
+      ],
+      "color": "0xffffff",
+      "position": [
+        2.8,
+        0.98,
+        -3.3
+      ],
+      "metalness": 0.9,
+      "roughness": 0.1
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.06,
+        0.06,
+        1.8,
+        8
+      ],
+      "color": "0xffffff",
+      "position": [
+        -2.8,
+        0.98,
+        2.3
+      ],
+      "metalness": 0.9,
+      "roughness": 0.1
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.06,
+        0.06,
+        1.8,
+        8
+      ],
+      "color": "0xffffff",
+      "position": [
+        2.8,
+        0.98,
+        2.3
+      ],
+      "metalness": 0.9,
+      "roughness": 0.1
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.02,
+        0.02,
+        5.8,
+        4
+      ],
+      "color": "0xff8e8e",
+      "position": [
+        0,
+        1.5,
+        -3.3
+      ],
+      "rotation": [
+        0,
+        0,
+        1.5708
+      ],
+      "emissive": "0xff2222",
+      "emissiveIntensity": 0.5
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.02,
+        0.02,
+        5.8,
+        4
+      ],
+      "color": "0xffffff",
+      "position": [
+        0,
+        1.2,
+        -3.3
+      ],
+      "rotation": [
+        0,
+        0,
+        1.5708
+      ]
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.02,
+        0.02,
+        5.8,
+        4
+      ],
+      "color": "0xff8e8e",
+      "position": [
+        0,
+        0.9,
+        -3.3
+      ],
+      "rotation": [
+        0,
+        0,
+        1.5708
+      ],
+      "emissive": "0xff2222",
+      "emissiveIntensity": 0.5
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.02,
+        0.02,
+        5.8,
+        4
+      ],
+      "color": "0xff8e8e",
+      "position": [
+        0,
+        1.5,
+        2.3
+      ],
+      "rotation": [
+        0,
+        0,
+        1.5708
+      ],
+      "emissive": "0xff2222",
+      "emissiveIntensity": 0.5
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.02,
+        0.02,
+        5.8,
+        4
+      ],
+      "color": "0xffffff",
+      "position": [
+        0,
+        1.2,
+        2.3
+      ],
+      "rotation": [
+        0,
+        0,
+        1.5708
+      ]
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.02,
+        0.02,
+        5.8,
+        4
+      ],
+      "color": "0xff8e8e",
+      "position": [
+        0,
+        0.9,
+        2.3
+      ],
+      "rotation": [
+        0,
+        0,
+        1.5708
+      ],
+      "emissive": "0xff2222",
+      "emissiveIntensity": 0.5
+    },
+    {
+      "shape": "sphere",
+      "size": [
+        0.15,
+        16,
+        16
+      ],
+      "color": "0xffffff",
+      "position": [
+        -1.5,
+        4.5,
+        -0.5
+      ],
+      "emissive": "0xffffff",
+      "emissiveIntensity": 3.0
+    },
+    {
+      "shape": "sphere",
+      "size": [
+        0.15,
+        16,
+        16
+      ],
+      "color": "0xffffff",
+      "position": [
+        1.5,
+        4.5,
+        -0.5
+      ],
+      "emissive": "0xffffff",
+      "emissiveIntensity": 3.0
+    }
+  ],
+  "camera": {
+    "position": [
+      0,
+      3,
+      6
+    ],
+    "target": [
+      0,
+      1.0,
+      -0.5
+    ],
+    "autoRotate": false
+  },
+  "exposure": 1.0
+}

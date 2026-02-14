@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mfer Scenes</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { overflow: hidden; background: #0a0a0f; font-family: 'Segoe UI', system-ui, sans-serif; }
+  #canvas-container { width: 100vw; height: 100vh; position: relative; }
+
+  #title-badge {
+    position: fixed; bottom: 20px; left: 20px; z-index: 100;
+    color: rgba(255,255,255,0.15); font-size: 11px; letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .bubble {
+    background: rgba(25, 28, 45, 0.95); color: #f0f0f0;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 18px; padding: 14px 22px; font-size: 18px;
+    max-width: 420px; min-height: 50px; line-height: 1.5; pointer-events: none;
+    white-space: pre-wrap; word-wrap: break-word;
+    opacity: 0; transition: opacity 0.4s, transform 0.4s;
+    transform: translateY(8px); position: relative;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    font-weight: 500;
+  }
+  .bubble.visible { opacity: 1; transform: translateY(0); }
+  body.capture-mode .bubble { transition: none !important; }
+  body.capture-mode .worker-label { transition: none !important; }
+  .bubble.thought {
+    background: rgba(50, 40, 75, 0.92);
+    border: 1px solid rgba(160, 130, 255, 0.25);
+    border-radius: 24px; font-style: italic; color: #c8b8f0;
+  }
+  .bubble.thought::after {
+    content: ''; position: absolute; bottom: -10px; left: 50%;
+    transform: translateX(-12px);
+    width: 12px; height: 12px; background: rgba(50, 40, 75, 0.92);
+    border: 1px solid rgba(160, 130, 255, 0.25); border-radius: 50%;
+  }
+  .bubble.thought::before {
+    content: ''; position: absolute; bottom: -20px; left: 50%;
+    transform: translateX(-6px);
+    width: 7px; height: 7px; background: rgba(50, 40, 75, 0.85);
+    border: 1px solid rgba(160, 130, 255, 0.15); border-radius: 50%;
+  }
+  .bubble.speech {
+    background: rgba(255, 255, 255, 0.95); color: #1a1a2e; border: none;
+  }
+  .bubble.speech::after {
+    content: ''; position: absolute; bottom: -12px; left: 50%;
+    transform: translateX(-10px);
+    border-left: 10px solid transparent; border-right: 10px solid transparent;
+    border-top: 14px solid rgba(255, 255, 255, 0.95);
+  }
+  .worker-label {
+    background: rgba(15,18,35,0.88); color: #a8d8ff; border-radius: 10px;
+    padding: 5px 12px; font-size: 10px; pointer-events: none;
+    white-space: nowrap; backdrop-filter: blur(6px);
+    border: 1px solid rgba(100,160,255,0.18);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .worker-label.visible { opacity: 1; }
+
+  /* Chat Log */
+  #chat-log {
+    display: none; /* speech bubbles only — chatbox hidden */
+    position: fixed; bottom: 20px; right: 20px; z-index: 100;
+    width: 340px; max-height: 380px; overflow-y: auto;
+    background: rgba(15, 18, 35, 0.88); backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;
+    padding: 12px; display: flex; flex-direction: column; gap: 6px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.15) transparent;
+  }
+  #chat-log::-webkit-scrollbar { width: 4px; }
+  #chat-log::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+  #chat-log-header {
+    font-size: 10px; color: rgba(255,255,255,0.35); letter-spacing: 2px;
+    text-transform: uppercase; padding: 2px 4px 8px; border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .chat-msg {
+    display: flex; gap: 8px; align-items: flex-start; padding: 6px 4px;
+    animation: chatFadeIn 0.3s ease-out;
+  }
+  @keyframes chatFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .chat-pfp {
+    width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+    background: rgba(255,255,255,0.05); image-rendering: pixelated;
+  }
+  .chat-body { flex: 1; min-width: 0; }
+  .chat-name { font-size: 11px; font-weight: 600; margin-bottom: 2px; }
+  .chat-text { font-size: 12px; color: rgba(255,255,255,0.8); line-height: 1.4; word-wrap: break-word; }
+</style>
+</head>
+<body>
+<div id="canvas-container"></div>
+<div id="title-badge" style="display:none">mfer scenes</div>
+<!-- chatbox removed, speech bubbles only -->
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+
+// ============================================================
+// CONFIG — loaded from world JSON or URL params
+// ============================================================
+const params = new URLSearchParams(window.location.search);
+const WORLD_URL = params.get('world') || 'worlds/void.json';
+const EVENTS_URL = params.get('events') || 'events.jsonl';
+const MAIN_MODEL = params.get('main') || 'models/mfergpt.glb';
+const HIDE_MAIN = params.get('norobot') === '1' || params.get('norobot') === 'true';
+
+// ============================================================
+// SCENE SETUP
+// ============================================================
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a0a0f);
+
+const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 200);
+camera.position.set(0, 3.8, 6.5);
+
+// ============================================================
+// CAMERA PRESETS (ported from mfer-scene)
+// ============================================================
+const CAMERA_PRESETS = {
+  wide: { pos: [0, 3.5, 7], lookAt: [0, 1, 0], fov: 42 },
+  medium: { pos: [0, 2.5, 4.5], lookAt: [0, 1.2, 0], fov: 38 },
+  close: { pos: [0, 1.8, 2.5], lookAt: [0, 1.4, 0], fov: 35 },
+  left: { pos: [-3, 2.2, 5], lookAt: [0, 1.2, 0], fov: 38 },
+  right: { pos: [3, 2.2, 5], lookAt: [0, 1.2, 0], fov: 38 },
+  high: { pos: [0, 5, 4], lookAt: [0, 0.5, 0], fov: 45 },
+  low: { pos: [0, 1.2, 4], lookAt: [0, 1.5, 0], fov: 40 },
+  orbit_start: { pos: [4, 3, 4], lookAt: [0, 1, 0], fov: 40 },
+  dutch: { pos: [2, 2, 4], lookAt: [0, 1.2, 0], fov: 38, roll: 0.15 }
+};
+
+window.applyCameraPreset = function(presetName, duration = 1500) {
+  const preset = CAMERA_PRESETS[presetName];
+  if (!preset) return;
+  
+  const startPos = camera.position.clone();
+  const startTarget = controls.target.clone();
+  const endPos = new THREE.Vector3(...preset.pos);
+  const endTarget = new THREE.Vector3(...(preset.lookAt || [0, 1, 0]));
+  
+  if (preset.fov) camera.fov = preset.fov;
+  camera.updateProjectionMatrix();
+  
+  const startTime = Date.now();
+  if (window._cameraAnim) cancelAnimationFrame(window._cameraAnim);
+  
+  function anim() {
+    const t = Math.min((Date.now() - startTime) / duration, 1);
+    const ease = t < 0.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
+    camera.position.lerpVectors(startPos, endPos, ease);
+    controls.target.lerpVectors(startTarget, endTarget, ease);
+    if (preset.roll) {
+      camera.rotation.z = preset.roll * ease;
+    }
+    controls.update();
+    if (t < 1) window._cameraAnim = requestAnimationFrame(anim);
+  }
+  anim();
+};
+
+// Random camera preset for variety
+window.randomCameraPreset = function() {
+  const presets = Object.keys(CAMERA_PRESETS);
+  const preset = presets[Math.floor(Math.random() * presets.length)];
+  window.applyCameraPreset(preset, 2000);
+  return preset;
+};
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.NoToneMapping;
+renderer.toneMappingExposure = 1.0;
+document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+// Post-processing
+const composer = new EffectComposer(renderer);
+const renderPass = new RenderPass(scene, camera);
+composer.addPass(renderPass);
+
+const bloomPass = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  0.08,  // strength (very subtle — just emissive glow)
+  0.4,   // radius
+  0.92   // threshold (only very bright things bloom)
+);
+composer.addPass(bloomPass);
+
+// Vignette shader
+const vignetteShader = {
+  uniforms: {
+    tDiffuse: { value: null },
+    offset: { value: 1.0 },
+    darkness: { value: 0.8 }
+  },
+  vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float offset; uniform float darkness; varying vec2 vUv;
+    void main() {
+      vec4 texel = texture2D(tDiffuse, vUv);
+      vec2 uv = (vUv - vec2(0.5)) * vec2(offset);
+      gl_FragColor = vec4(mix(texel.rgb, vec3(1.0 - darkness), dot(uv, uv)), texel.a);
+    }`
+};
+const vignettePass = new ShaderPass(vignetteShader);
+composer.addPass(vignettePass);
+
+window.composer = composer;
+window.bloomPass = bloomPass;
+
+const css2dRenderer = new CSS2DRenderer();
+css2dRenderer.setSize(window.innerWidth, window.innerHeight);
+css2dRenderer.domElement.style.position = 'absolute';
+css2dRenderer.domElement.style.top = '0';
+css2dRenderer.domElement.style.pointerEvents = 'none';
+document.getElementById('canvas-container').appendChild(css2dRenderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+controls.maxPolarAngle = Math.PI / 2.1;
+controls.minDistance = 1;
+controls.maxDistance = 30;
+controls.target.set(0, 1.0, 0);
+controls.autoRotate = false;
+controls.autoRotateSpeed = 0.3;
+
+// ============================================================
+// WORLD SYSTEM — load environment from JSON config
+// ============================================================
+
+// Lighting presets
+// LIGHTING PRESETS
+// All presets include rim/back light for edge separation on dark models.
+// Cybermfer models are predominantly dark — always ensure sufficient ambient + fill.
+// See README.md "Lighting Guide" for rules when creating new worlds.
+const LIGHTING_PRESETS = {
+  bright: {
+    ambient: { color: 0xc0c0dd, intensity: 2.5 },
+    hemi: { sky: 0xd0ddf0, ground: 0x909080, intensity: 2.0 },
+    key: { color: 0xfff0dd, intensity: 5.0, pos: [3, 8, 4], shadow: true },
+    fill: { color: 0x6699ff, intensity: 3.0, pos: [-3, 3, 2] },
+    rim: { color: 0xffffff, intensity: 2.0, pos: [0, 3, -4] },
+    points: [{ color: 0xffffff, intensity: 3.0, pos: [0, 2, 6], distance: 16 }],
+  },
+  sunset: {
+    ambient: { color: 0xffa040, intensity: 2.0 },
+    hemi: { sky: 0xff8844, ground: 0x775544, intensity: 1.8 },
+    key: { color: 0xff6622, intensity: 5.0, pos: [-5, 3, 8], shadow: true },
+    fill: { color: 0x6666bb, intensity: 2.5, pos: [3, 3, -2] },
+    rim: { color: 0xff8844, intensity: 2.0, pos: [0, 2, -5] },
+    points: [{ color: 0xffaa44, intensity: 3.0, pos: [0, 2, 6], distance: 16 }],
+  },
+  night: {
+    ambient: { color: 0x3344bb, intensity: 1.5 },
+    hemi: { sky: 0x445588, ground: 0x333355, intensity: 1.3 },
+    key: { color: 0x6688dd, intensity: 4.5, pos: [0, 10, 5], shadow: true },
+    fill: { color: 0x8844cc, intensity: 2.0, pos: [-3, 2, 2] },
+    rim: { color: 0x4466cc, intensity: 2.0, pos: [0, 3, -4] },
+    points: [
+      { color: 0x3355aa, intensity: 2.5, pos: [0, 2, 5], distance: 14 },
+      { color: 0x5566cc, intensity: 2.0, pos: [0, 3, 6], distance: 14 },
+    ],
+  },
+  neon: {
+    ambient: { color: 0x7700aa, intensity: 2.2 },
+    hemi: { sky: 0x8800ee, ground: 0x660077, intensity: 1.8 },
+    key: { color: 0xff00ff, intensity: 6.0, pos: [3, 5, 3], shadow: true },
+    fill: { color: 0x00ffff, intensity: 4.5, pos: [-3, 3, 2] },
+    rim: { color: 0xff44ff, intensity: 3.0, pos: [0, 2, -4] },
+    points: [
+      { color: 0x8800cc, intensity: 4.0, pos: [0, 2, 5], distance: 16 },
+      { color: 0x00ffcc, intensity: 3.0, pos: [0, 3, 6], distance: 16 },
+    ],
+  },
+  studio: {
+    ambient: { color: 0xffffff, intensity: 3.0 },
+    hemi: { sky: 0xffffff, ground: 0xdddddd, intensity: 2.0 },
+    key: { color: 0xffffff, intensity: 6.0, pos: [2, 6, 4], shadow: true },
+    fill: { color: 0xddddff, intensity: 4.0, pos: [-3, 4, 2] },
+    rim: { color: 0xffffff, intensity: 3.0, pos: [0, 4, -4] },
+    // Front lights: intense camera-facing + overhead for dark model visibility
+    points: [
+      { color: 0xffffff, intensity: 5.0, pos: [0, 2, 8], distance: 20 },
+      { color: 0xffffff, intensity: 3.0, pos: [0, 6, 0], distance: 16 },
+      { color: 0xffffff, intensity: 3.0, pos: [3, 2, 3], distance: 14 },
+      { color: 0xffffff, intensity: 3.0, pos: [-3, 2, 3], distance: 14 },
+    ],
+  },
+  moody: {
+    ambient: { color: 0x776688, intensity: 2.2 },
+    hemi: { sky: 0x887799, ground: 0x554466, intensity: 1.8 },
+    key: { color: 0xaa66ee, intensity: 5.5, pos: [0, 6, 3], shadow: true },
+    fill: { color: 0x5588cc, intensity: 3.5, pos: [-2, 2, 3] },
+    rim: { color: 0x8844cc, intensity: 2.5, pos: [0, 3, -4] },
+    points: [
+      { color: 0x7755bb, intensity: 4.0, pos: [0, 2, 5], distance: 16 },
+      { color: 0x8866cc, intensity: 3.0, pos: [0, 3, 6], distance: 16 },
+    ],
+  },
+  // Cinematic: warm key + cool fill, neutral tones, good for dialogue
+  cinematic: {
+    ambient: { color: 0x6a7890, intensity: 2.5 },
+    hemi: { sky: 0x8899aa, ground: 0x556677, intensity: 2.0 },
+    key: { color: 0xffeedd, intensity: 6.0, pos: [2, 6, 4], shadow: true },
+    fill: { color: 0x5577bb, intensity: 4.0, pos: [-3, 3, 2] },
+    rim: { color: 0xccddff, intensity: 3.0, pos: [0, 3, -4] },
+    points: [
+      { color: 0xddeeff, intensity: 5.0, pos: [0, 2, 6], distance: 18 },
+      { color: 0xccddee, intensity: 3.0, pos: [0, 4, 4], distance: 16 },
+    ],
+  },
+  // Warm: cozy interior feel
+  warm: {
+    ambient: { color: 0x886655, intensity: 2.5 },
+    hemi: { sky: 0x997766, ground: 0x665544, intensity: 2.0 },
+    key: { color: 0xffcc88, intensity: 6.0, pos: [1, 5, 3], shadow: true },
+    fill: { color: 0xbb8855, intensity: 3.5, pos: [-2, 3, 2] },
+    rim: { color: 0xffaa66, intensity: 2.5, pos: [0, 2, -4] },
+    points: [
+      { color: 0xffbb77, intensity: 4.5, pos: [0, 2, 5], distance: 16 },
+      { color: 0xffaa66, intensity: 3.0, pos: [0, 3, 6], distance: 16 },
+    ],
+  }
+};
+
+const lightObjects = [];
+function clearLights() {
+  for (const l of lightObjects) scene.remove(l);
+  lightObjects.length = 0;
+}
+
+function applyLighting(preset) {
+  clearLights();
+  const p = typeof preset === 'string' ? LIGHTING_PRESETS[preset] : preset;
+  if (!p) return;
+
+  if (p.ambient) {
+    const a = new THREE.AmbientLight(p.ambient.color, p.ambient.intensity);
+    scene.add(a); lightObjects.push(a);
+  }
+  if (p.hemi) {
+    const h = new THREE.HemisphereLight(p.hemi.sky, p.hemi.ground, p.hemi.intensity);
+    scene.add(h); lightObjects.push(h);
+  }
+  if (p.key) {
+    const k = new THREE.DirectionalLight(p.key.color, p.key.intensity);
+    k.position.set(...(p.key.pos || [3, 8, 4]));
+    if (p.key.shadow) {
+      k.castShadow = true;
+      k.shadow.mapSize.set(2048, 2048);
+      k.shadow.camera.near = 0.5; k.shadow.camera.far = 30;
+      k.shadow.camera.left = -8; k.shadow.camera.right = 8;
+      k.shadow.camera.top = 8; k.shadow.camera.bottom = -8;
+    }
+    scene.add(k); lightObjects.push(k);
+  }
+  if (p.fill) {
+    const f = new THREE.DirectionalLight(p.fill.color, p.fill.intensity);
+    f.position.set(...(p.fill.pos || [-3, 3, 2]));
+    scene.add(f); lightObjects.push(f);
+  }
+  // Rim/back light (critical for dark models — provides edge separation)
+  if (p.rim) {
+    const r = new THREE.DirectionalLight(p.rim.color, p.rim.intensity);
+    r.position.set(...(p.rim.pos || [0, 3, -4]));
+    scene.add(r); lightObjects.push(r);
+  }
+  // Extra point/spot lights
+  if (p.points) {
+    for (const pt of p.points) {
+      const pl = new THREE.PointLight(pt.color, pt.intensity, pt.distance || 10);
+      pl.position.set(...pt.pos);
+      scene.add(pl); lightObjects.push(pl);
+    }
+  }
+}
+
+// Parse color from JSON: "0xRRGGBB" string → number, "#RRGGBB" → string, number → number
+function parseColor(c) {
+  if (typeof c === 'string' && c.startsWith('0x')) return parseInt(c, 16);
+  return c;
+}
+
+// Ground presets
+const GROUND_PRESETS = {
+  grid: (cfg) => {
+    const color = parseColor(cfg.color) || 0x454865;
+    // Use BasicMaterial so floor color is exact and unaffected by scene lights
+    const mat = cfg.unlit
+      ? new THREE.MeshBasicMaterial({ color })
+      : new THREE.MeshStandardMaterial({ color, roughness: cfg.roughness ?? 0.95, metalness: cfg.metalness ?? 0.0 });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(cfg.size || 20, cfg.size || 20), mat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+    // Grid lines slightly brighter than floor color
+    const gc = new THREE.Color(color);
+    const gl1 = gc.clone().offsetHSL(0, 0, 0.08);
+    const gl2 = gc.clone().offsetHSL(0, 0, 0.04);
+    const grid = new THREE.GridHelper(cfg.size || 20, cfg.divisions || 40, gl1, gl2);
+    grid.position.y = 0.005;
+    grid.material.transparent = true;
+    grid.material.opacity = 0.5;
+    scene.add(grid);
+    return [floor, grid];
+  },
+  solid: (cfg) => {
+    const sc = parseColor(cfg.color) || 0x333333;
+    const mat = cfg.unlit
+      ? new THREE.MeshBasicMaterial({ color: sc })
+      : new THREE.MeshStandardMaterial({ color: sc, roughness: cfg.roughness || 0.8 });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(cfg.size || 20, cfg.size || 20), mat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+    return [floor];
+  },
+  reflective: (cfg) => {
+    const size = cfg.size || 20;
+    const reflector = new Reflector(new THREE.PlaneGeometry(size, size), {
+      color: new THREE.Color(parseColor(cfg.color) || 0x181828),
+      textureWidth: 1024,
+      textureHeight: 1024,
+    });
+    reflector.rotation.x = -Math.PI / 2;
+    reflector.position.y = -0.01;
+    scene.add(reflector);
+    // Add semi-transparent dark overlay to dim the reflection
+    const overlay = new THREE.Mesh(
+      new THREE.PlaneGeometry(size, size),
+      new THREE.MeshBasicMaterial({ color: parseColor(cfg.color) || 0x181828, transparent: true, opacity: cfg.reflectivity ? (1 - cfg.reflectivity) : 0.6 })
+    );
+    overlay.rotation.x = -Math.PI / 2;
+    overlay.position.y = 0.001;
+    scene.add(overlay);
+    // Optional grid on top
+    if (cfg.grid !== false) {
+      const grid = new THREE.GridHelper(size, cfg.divisions || 40, 0x3a3a55, 0x2a2a44);
+      grid.position.y = 0.005;
+      grid.material.transparent = true;
+      grid.material.opacity = 0.3;
+      scene.add(grid);
+      return [reflector, overlay, grid];
+    }
+    return [reflector, overlay];
+  },
+  plane: (cfg) => {
+    const pc = parseColor(cfg.color) || 0x333333;
+    const mat = cfg.unlit
+      ? new THREE.MeshBasicMaterial({ color: pc })
+      : new THREE.MeshStandardMaterial({ color: pc, roughness: cfg.roughness || 0.8 });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(cfg.size || 20, cfg.size || 20), mat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+    return [floor];
+  },
+  none: () => []
+};
+
+const worldObjects = [];
+function clearWorld() {
+  for (const o of worldObjects) scene.remove(o);
+  worldObjects.length = 0;
+}
+
+const gltfLoader = new GLTFLoader();
+
+async function loadWorld(config) {
+  window._pendingLoads = (window._pendingLoads || 0) + 1;
+  clearWorld();
+  clearLights();
+
+  // Background color
+  if (config.background) {
+    scene.background = new THREE.Color(config.background);
+    if (config.fog) {
+      scene.fog = new THREE.FogExp2(new THREE.Color(config.background), config.fog);
+    } else {
+      scene.fog = null;
+    }
+  }
+
+  // Skybox (equirectangular HDRI)
+  // Load HDRI for skybox and/or environment reflections
+  const hdriUrl = config.skybox || config.envMap;
+  if (hdriUrl) {
+    try {
+      const ext = hdriUrl.split('.').pop().toLowerCase();
+      let texture;
+      if (ext === 'exr') {
+        const exrLoader = new EXRLoader();
+        texture = await new Promise((res, rej) => exrLoader.load(hdriUrl, res, undefined, rej));
+      } else {
+        const rgbeLoader = new RGBELoader();
+        texture = await new Promise((res, rej) => rgbeLoader.load(hdriUrl, res, undefined, rej));
+      }
+      texture.mapping = THREE.EquirectangularReflectionMapping;
+      // skybox = visible background + env; envMap = env only (for reflections on dark models)
+      if (config.skybox) scene.background = texture;
+      scene.environment = texture;
+      if (config.envMapIntensity !== undefined) {
+        scene.environmentIntensity = config.envMapIntensity;
+      }
+    } catch (e) {
+      console.warn('HDRI load failed:', e);
+    }
+  }
+
+  // Lighting
+  applyLighting(config.lighting || 'studio');
+
+  // Ground
+  const groundType = config.ground?.type || 'grid';
+  const groundFn = GROUND_PRESETS[groundType] || GROUND_PRESETS.grid;
+  const groundObjs = groundFn(config.ground || {});
+  worldObjects.push(...groundObjs);
+
+  // Props (GLB models positioned in scene)
+  if (config.props) {
+    for (const prop of config.props) {
+      try {
+        const gltf = await new Promise((res, rej) => gltfLoader.load(prop.model, res, undefined, rej));
+        const model = gltf.scene;
+        if (prop.scale) model.scale.setScalar(prop.scale);
+        if (prop.position) model.position.set(...prop.position);
+        if (prop.rotation) model.rotation.set(...prop.rotation);
+        model.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+        scene.add(model);
+        worldObjects.push(model);
+      } catch (e) {
+        console.warn('Prop load failed:', prop.model, e);
+      }
+    }
+  }
+
+  // Primitive props (built-in shapes — no external models needed)
+  if (config.primitives) {
+    for (const prim of config.primitives) {
+      const obj = createPrimitive(prim);
+      if (obj) {
+        scene.add(obj);
+        worldObjects.push(obj);
+      }
+    }
+  }
+
+  // Camera defaults
+  if (config.camera) {
+    if (config.camera.position) camera.position.set(...config.camera.position);
+    if (config.camera.target) controls.target.set(...config.camera.target);
+    if (config.camera.fov) { camera.fov = config.camera.fov; camera.updateProjectionMatrix(); }
+    if (config.camera.autoRotate !== undefined) controls.autoRotate = config.camera.autoRotate;
+    if (config.camera.autoRotateSpeed) controls.autoRotateSpeed = config.camera.autoRotateSpeed;
+  }
+
+  renderer.toneMappingExposure = config.exposure || 1.0;
+  console.log('World loaded:', config.name || 'unnamed');
+  window._pendingLoads = Math.max(0, (window._pendingLoads || 1) - 1);
+}
+
+// Built-in primitive shapes for quick world building
+function createPrimitive(cfg) {
+  let geo;
+  switch (cfg.shape) {
+    case 'box': geo = new THREE.BoxGeometry(...(cfg.size || [1,1,1])); break;
+    case 'plane': geo = new THREE.PlaneGeometry(...(cfg.size || [10,10])); break;
+    case 'cylinder': geo = new THREE.CylinderGeometry(...(cfg.size || [0.5,0.5,1,16])); break;
+    case 'sphere': geo = new THREE.SphereGeometry(...(cfg.size || [1,32,32])); break;
+    case 'torus': geo = new THREE.TorusGeometry(...(cfg.size || [1,0.3,16,32])); break;
+    default: return null;
+  }
+  const mat = new THREE.MeshStandardMaterial({
+    color: parseColor(cfg.color) || 0x888888,
+    roughness: cfg.roughness ?? 0.5,
+    metalness: cfg.metalness ?? 0.0,
+    emissive: parseColor(cfg.emissive) || 0x000000,
+    emissiveIntensity: cfg.emissiveIntensity || 0,
+    transparent: cfg.opacity !== undefined,
+    opacity: cfg.opacity ?? 1.0,
+    side: cfg.doubleSide ? THREE.DoubleSide : THREE.FrontSide,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  if (cfg.position) mesh.position.set(...cfg.position);
+  if (cfg.rotation) mesh.rotation.set(...cfg.rotation);
+  if (cfg.scale) mesh.scale.setScalar(cfg.scale);
+  mesh.castShadow = cfg.castShadow ?? true;
+  mesh.receiveShadow = cfg.receiveShadow ?? true;
+  return mesh;
+}
+
+// ============================================================
+// ANIMATION SYSTEM (FBX → GLB retargeting)
+// ============================================================
+const fbxLoader = new FBXLoader();
+const gameClock = new THREE.Clock();
+const mixers = [];
+const animationCache = new Map();
+
+function loadFBXAnimation(name) {
+  if (animationCache.has(name)) return Promise.resolve(animationCache.get(name));
+  return new Promise((resolve, reject) => {
+    fbxLoader.load(`models/animations/${name}.fbx`, (fbx) => {
+      if (fbx.animations && fbx.animations.length > 0) {
+        const clip = fbx.animations[0];
+        clip.name = name;
+        animationCache.set(name, clip);
+        resolve(clip);
+      } else {
+        reject(new Error(`No animations in ${name}.fbx`));
+      }
+    }, undefined, reject);
+  });
+}
+
+function retargetClip(clip, model) {
+  const boneMap = {};
+  model.traverse(c => {
+    if (c.isBone) {
+      const match = c.name.match(/(mixamorig[\w:]+)/i);
+      if (match) boneMap[match[1]] = c.name;
+      boneMap[c.name] = c.name;
+    }
+  });
+  const newTracks = [];
+  for (const track of clip.tracks) {
+    const parts = track.name.split('.');
+    const boneName = parts[0];
+    const property = parts.slice(1).join('.');
+    let mappedBone = boneMap[boneName];
+    if (!mappedBone) {
+      const match = boneName.match(/(mixamorig[\w:]+)/i);
+      if (match) mappedBone = boneMap[match[1]];
+    }
+    if (mappedBone) {
+      const newTrack = track.clone();
+      newTrack.name = `${mappedBone}.${property}`;
+      newTracks.push(newTrack);
+    }
+  }
+  if (newTracks.length > 0) {
+    return new THREE.AnimationClip(clip.name + '_retargeted', clip.duration, newTracks);
+  }
+  return clip;
+}
+
+function applyAnimation(model, clip, oldMixer) {
+  if (oldMixer) {
+    oldMixer.stopAllAction();
+    const idx = mixers.indexOf(oldMixer);
+    if (idx !== -1) mixers.splice(idx, 1);
+  }
+  const mixer = new THREE.AnimationMixer(model);
+  mixers.push(mixer);
+
+  const correctionQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
+  const correctedClip = clip.clone();
+  for (const track of correctedClip.tracks) {
+    const boneName = track.name.split('.')[0];
+    const prop = track.name.split('.').pop();
+    const isHips = boneName.match(/Hips/i);
+    
+    if (isHips && prop === 'quaternion') {
+      const q = new THREE.Quaternion();
+      for (let i = 0; i < track.values.length; i += 4) {
+        q.set(track.values[i], track.values[i+1], track.values[i+2], track.values[i+3]);
+        q.premultiply(correctionQ);
+        track.values[i] = q.x; track.values[i+1] = q.y;
+        track.values[i+2] = q.z; track.values[i+3] = q.w;
+      }
+    } else if (isHips && prop === 'position') {
+      for (let i = 0; i < track.values.length; i += 3) {
+        const y = track.values[i+1];
+        const z = track.values[i+2];
+        track.values[i+1] = z;
+        track.values[i+2] = -y;
+      }
+      const baseX = track.values[0];
+      const baseY = track.values[1]; 
+      const baseZ = track.values[2];
+      for (let i = 0; i < track.values.length; i += 3) {
+        track.values[i] = baseX;
+        track.values[i+1] = baseY;
+        track.values[i+2] = baseZ;
+      }
+    }
+  }
+  
+  const action = mixer.clipAction(correctedClip);
+  action.setLoop(THREE.LoopRepeat);
+  action.play();
+  return mixer;
+}
+
+// ============================================================
+// MODELS
+// ============================================================
+const loader = new GLTFLoader();
+let mainModel = null;
+
+const thoughtDiv = document.createElement('div');
+thoughtDiv.className = 'bubble thought';
+const thoughtLabel = new CSS2DObject(thoughtDiv);
+
+const speechDiv = document.createElement('div');
+speechDiv.className = 'bubble speech';
+const speechLabel = new CSS2DObject(speechDiv);
+
+if (!HIDE_MAIN) {
+  loader.load(MAIN_MODEL, (gltf) => {
+    mainModel = gltf.scene;
+    mainModel.scale.set(1.5, 1.5, 1.5);
+    mainModel.position.set(0, 0, 1.5);
+    mainModel.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+    scene.add(mainModel);
+    window._mainModel = mainModel;
+
+    if (gltf.animations && gltf.animations.length > 0) {
+      const mixer = new THREE.AnimationMixer(mainModel);
+      mixers.push(mixer);
+      mainModel._glbMixer = mixer;
+      gltf.animations.forEach(clip => mixer.clipAction(clip).play());
+    }
+
+    thoughtLabel.position.set(0, 1.7, 0);
+    mainModel.add(thoughtLabel);
+    speechLabel.position.set(0, 1.4, 0);
+    mainModel.add(speechLabel);
+  });
+}
+
+// ============================================================
+// WORKERS
+// ============================================================
+const activeWorkers = new Map();
+let workerIndex = 0;
+
+// Track pending model loads for capture mode
+window._pendingLoads = window._pendingLoads || 0;
+
+// ============ MASHUP TRAIT SYSTEM ============
+let mashupTemplate = null;
+let mashupLoading = false;
+let mashupCallbacks = [];
+let traitMap = null;
+
+async function loadTraitMap() {
+  if (traitMap) return traitMap;
+  try {
+    const resp = await fetch('data/trait-map.json');
+    traitMap = await resp.json();
+  } catch(e) { console.warn('Failed to load trait-map.json:', e); traitMap = {}; }
+  return traitMap;
+}
+
+function getMashupTemplate(callback) {
+  if (mashupTemplate) { callback(mashupTemplate); return; }
+  mashupCallbacks.push(callback);
+  if (mashupLoading) return;
+  mashupLoading = true;
+  loader.load('models/mfermashup-t.glb', (gltf) => {
+    mashupTemplate = gltf;
+    mashupLoading = false;
+    mashupCallbacks.forEach(cb => cb(mashupTemplate));
+    mashupCallbacks = [];
+  }, undefined, (err) => {
+    console.error('Failed to load mashup template:', err);
+    mashupLoading = false;
+  });
+}
+
+function spawnFromTraits(traits, callback) {
+  loadTraitMap().then(map => {
+    getMashupTemplate((template) => {
+      const clonedScene = template.scene.clone(true);
+      
+      // Collect all mesh node names that should be visible
+      const visibleNodes = new Set(['body']);
+      // Structural nodes (not used for mesh matching, just kept for skeleton)
+      const structuralNodes = new Set(['Armature', 'neutral_bone']);
+      
+      // Add nodes for each requested trait
+      for (const [traitType, traitValue] of Object.entries(traits)) {
+        const category = map[traitType];
+        if (!category) continue;
+        const nodes = category[traitValue];
+        if (nodes) nodes.forEach(n => visibleNodes.add(n));
+      }
+      
+      // Default traits if not specified
+      if (!traits['type']) { visibleNodes.add('type_plain'); visibleNodes.add('type_plain.001'); visibleNodes.add('type_plain.002'); }
+      if (!traits['mouth']) { visibleNodes.add('mouth_smile'); }
+      if (!traits['eyes']) { visibleNodes.add('eyes_normal'); }
+      if (!traits['headphones']) { visibleNodes.add('headphones_black'); }
+      
+      // Hide all non-skeleton meshes, then show only the ones we want
+      // Build a normalized lookup (dots stripped) for matching cloned mesh names
+      const normalizedVisible = new Set();
+      visibleNodes.forEach(n => { normalizedVisible.add(n); normalizedVisible.add(n.replace(/\./g, '')); });
+      // console.log('TRAIT DEBUG visibleNodes:', [...visibleNodes]);
+      
+      clonedScene.traverse(child => {
+        // Only toggle visibility on actual meshes — never hide groups/containers
+        if (!child.isMesh) return;
+        const name = child.name || '';
+        if (name.startsWith('mixamorig') || name === '') return;
+        // Check both original name and dot-stripped name
+        let shouldShow = normalizedVisible.has(name) || normalizedVisible.has(name.replace(/\./g, ''));
+        child.visible = shouldShow;
+      });
+      
+      // Ensure all container groups are visible (never hide groups, only meshes)
+      clonedScene.visible = true;
+      clonedScene.traverse(c => { 
+        if (!c.isMesh) c.visible = true;
+      });
+      
+      // Debug (uncomment to verify): count visible meshes after filtering
+      // let dbgVis = 0, dbgHid = 0;
+      // clonedScene.traverse(c => { if (c.isMesh) { if (c.visible) dbgVis++; else dbgHid++; }});
+      // console.log('TRAIT FILTER RESULT: visible=' + dbgVis + ' hidden=' + dbgHid);
+      
+      // Clone animations from template
+      const animations = template.animations || [];
+      
+      callback({ scene: clonedScene, animations });
+    });
+  });
+}
+// ============ END MASHUP TRAIT SYSTEM ============
+
+function addWorker(workerData, index) {
+  if (activeWorkers.has(workerData.id)) {
+    const w = activeWorkers.get(workerData.id);
+    w.labelDiv.textContent = workerData.task;
+    return;
+  }
+  window._pendingLoads++;
+  const pos = workerData.pos 
+    ? new THREE.Vector3(workerData.pos.x, workerData.pos.y || 0, workerData.pos.z)
+    : new THREE.Vector3(0, 0, 0);
+
+  // Trait-based spawn: use mashup template
+  if (workerData.traits && Object.keys(workerData.traits).length > 0) {
+    spawnFromTraits(workerData.traits, (result) => {
+      _finishWorkerSetup(workerData, index, pos, { scene: result.scene, animations: result.animations });
+    });
+    return;
+  }
+
+  const modelFile = workerData.model.startsWith('worker-') 
+    ? `models/${workerData.model}.glb` 
+    : `models/worker-${workerData.model}.glb`;
+
+  loader.load(modelFile, (gltf) => {
+    _finishWorkerSetup(workerData, index, pos, gltf);
+  }, undefined, (err) => {
+    console.error('Failed to load worker model:', modelFile, err);
+    window._pendingLoads--;
+  });
+}
+
+function _finishWorkerSetup(workerData, index, pos, gltf) {
+  {
+    const model = gltf.scene;
+    const scale = workerData.scale || 1.5;
+    model.scale.set(scale, scale, scale);
+    model.position.copy(pos);
+    if (workerData.rotation !== undefined) model.rotation.y = workerData.rotation;
+    model.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+    scene.add(model);
+
+    let mixer = null;
+    if (!workerData.animation && gltf.animations && gltf.animations.length > 0) {
+      mixer = new THREE.AnimationMixer(model);
+      mixers.push(mixer);
+      gltf.animations.forEach(clip => mixer.clipAction(clip).play());
+    }
+
+    const labelDiv = document.createElement('div');
+    labelDiv.className = 'worker-label';
+    labelDiv.textContent = workerData.task || '';
+    const label = new CSS2DObject(labelDiv);
+    label.position.set(0, 1.3, 0);
+    model.add(label);
+
+    const baseScale = workerData.scale || 1.5;
+    const spawnMode = workerData.spawnMode || 'walk-in';
+    const startScale = (spawnMode === 'scale') ? 0.001 : baseScale;
+    const workerObj = {
+      model, labelDiv, label, mixer, gltf, baseScale, targetScale: baseScale, currentScale: startScale, spawnMode
+    };
+    activeWorkers.set(workerData.id, workerObj);
+
+    if (workerData.animation) {
+      loadFBXAnimation(workerData.animation).then(clip => {
+        const retargetedClip = retargetClip(clip, model);
+        workerObj.mixer = applyAnimation(model, retargetedClip, workerObj.mixer);
+      }).catch(err => {
+        if (gltf.animations && gltf.animations.length > 0) {
+          mixer = new THREE.AnimationMixer(model);
+          mixers.push(mixer);
+          gltf.animations.forEach(clip => mixer.clipAction(clip).play());
+          workerObj.mixer = mixer;
+        }
+      }).finally(() => { window._pendingLoads--; });
+    } else {
+      window._pendingLoads--;
+    }
+  }
+}
+
+function removeWorker(id) {
+  const w = activeWorkers.get(id);
+  if (!w) return;
+  w.targetScale = 0;
+}
+
+// ============================================================
+// TYPEWRITER + CHAT LOG
+// ============================================================
+let lastTextUpdate = 0;
+const TEXT_AUTO_CLEAR_MS = 5000;
+const typewriter = {
+  thought: { full: '', pos: 0, timer: null },
+  speech: { full: '', pos: 0, timer: null }
+};
+const TW_TICK_MS = 1500;
+const TW_VISIBLE_LINES = 4;
+
+function splitIntoLines(text, charsPerLine) {
+  const words = text.split(' ');
+  const lines = [];
+  let current = '';
+  for (const word of words) {
+    if (current.length + word.length + 1 > charsPerLine && current) {
+      lines.push(current); current = word;
+    } else {
+      current = current ? current + ' ' + word : word;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+function startTypewriter(which, fullText, div) {
+  const tw = typewriter[which];
+  if (tw.timer) clearInterval(tw.timer);
+  const lines = splitIntoLines(fullText, 45);
+  tw.full = fullText; tw.pos = 0;
+  div.classList.add('visible');
+  lastTextUpdate = Date.now();
+  // In capture mode, show full text immediately (setInterval won't tick)
+  if (window._captureMode) {
+    div.textContent = lines.slice(Math.max(0, lines.length - TW_VISIBLE_LINES)).join('\n');
+    tw.timer = null;
+    return;
+  }
+  div.textContent = lines.slice(0, TW_VISIBLE_LINES).join('\n');
+  if (lines.length <= TW_VISIBLE_LINES) { tw.timer = null; return; }
+  let lineOffset = 0;
+  tw.timer = setInterval(() => {
+    lineOffset++;
+    const end = lineOffset + TW_VISIBLE_LINES;
+    if (end >= lines.length) {
+      div.textContent = lines.slice(lines.length - TW_VISIBLE_LINES).join('\n');
+      clearInterval(tw.timer); tw.timer = null; return;
+    }
+    div.textContent = lines.slice(lineOffset, end).join('\n');
+    lastTextUpdate = Date.now();
+  }, TW_TICK_MS);
+}
+
+function updateMainStatus(status, thought, speech) {
+  if (thought !== undefined) {
+    if (thought) { startTypewriter('thought', thought, thoughtDiv); }
+    else { if (typewriter.thought.timer) clearInterval(typewriter.thought.timer); thoughtDiv.classList.remove('visible'); }
+  }
+  if (speech !== undefined) {
+    if (speech) { startTypewriter('speech', speech, speechDiv); }
+    else { if (typewriter.speech.timer) clearInterval(typewriter.speech.timer); speechDiv.classList.remove('visible'); }
+  }
+  // Also add to chat log
+  if (speech) addChatMessage('main', speech);
+  if (thought) addChatMessage('main', `💭 ${thought}`);
+}
+
+if (!window._captureMode) {
+  setInterval(() => {
+    if (lastTextUpdate > 0 && Date.now() - lastTextUpdate > TEXT_AUTO_CLEAR_MS) {
+      thoughtDiv.classList.remove('visible');
+      speechDiv.classList.remove('visible');
+      lastTextUpdate = 0;
+    }
+  }, 2000);
+}
+
+// Chat log
+const CHAT_COLORS = ['#facc15', '#4ade80', '#60a5fa', '#c084fc', '#f87171', '#fb923c', '#a78bfa'];
+const chatProfiles = { main: { name: 'mferGPT', color: '#e8e8f0', mferId: 7777 } };
+const chatLog = document.getElementById('chat-log');
+let chatColorIdx = 0;
+
+function getProfile(id) {
+  if (!chatProfiles[id]) {
+    chatProfiles[id] = {
+      name: id,
+      color: CHAT_COLORS[chatColorIdx++ % CHAT_COLORS.length],
+      mferId: Math.floor(Math.random() * 10000)
+    };
+  }
+  return chatProfiles[id];
+}
+
+function addChatMessage(id, text) {
+  const profile = getProfile(id);
+  const msg = document.createElement('div');
+  msg.className = 'chat-msg';
+  msg.innerHTML = `
+    <img class="chat-pfp" src="https://heads.mfers.dev/${profile.mferId}.png" alt="${profile.name}" onerror="this.src='https://heads.mfers.dev/1.png'">
+    <div class="chat-body">
+      <div class="chat-name" style="color: ${profile.color}">${profile.name}</div>
+      <div class="chat-text">${text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+    </div>
+  `;
+  if (!chatLog) return;
+  chatLog.appendChild(msg);
+  while (chatLog.children.length > 51) chatLog.removeChild(chatLog.children[1]);
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+// ============================================================
+// TIMESTAMP TRACKING (for auto-trim in video capture)
+// ============================================================
+window._sceneTimestamps = window._sceneTimestamps || { first: null, last: null, meaningful: [] };
+
+function trackMeaningfulEvent(eventName) {
+  const now = Date.now();
+  const meaningfulEvents = ['spawn', 'move', 'say', 'anim', 'status', 'camera'];
+  if (meaningfulEvents.includes(eventName)) {
+    if (!window._sceneTimestamps.first) {
+      window._sceneTimestamps.first = now;
+      console.log('🎬 Scene start:', new Date(now).toISOString());
+    }
+    window._sceneTimestamps.last = now;
+    window._sceneTimestamps.meaningful.push({ event: eventName, time: now });
+  }
+}
+
+// ============================================================
+// EVENT HANDLER
+// ============================================================
+async function handleEvent(evt) {
+  trackMeaningfulEvent(evt.event);
+  switch (evt.event) {
+    case 'status':
+      updateMainStatus(evt.status, evt.thought !== undefined ? evt.thought : undefined, evt.speech !== undefined ? evt.speech : undefined);
+      break;
+
+    case 'spawn': {
+      const idx = workerIndex++;
+      let spawnPos = evt.pos || { x: 0, y: 0, z: 0.5 };
+      
+      // Auto-offset spawn position if too close to main model or other workers
+      const MIN_SPACING = 1.5; // minimum distance between characters
+      const occupied = [];
+      if (mainModel) occupied.push({ x: mainModel.position.x, z: mainModel.position.z });
+      for (const [, w] of activeWorkers) occupied.push({ x: w.model.position.x, z: w.model.position.z });
+      
+      let tooClose = occupied.some(o => Math.hypot(spawnPos.x - o.x, (spawnPos.z || 0) - o.z) < MIN_SPACING);
+      if (tooClose) {
+        // Try offsets: right, left, further right, further left
+        const offsets = [2.5, -2.5, 4, -4, 1.5, -1.5];
+        for (const ox of offsets) {
+          const candidate = { x: spawnPos.x + ox, y: spawnPos.y || 0, z: spawnPos.z || 0.5 };
+          if (!occupied.some(o => Math.hypot(candidate.x - o.x, candidate.z - o.z) < MIN_SPACING)) {
+            spawnPos = candidate;
+            tooClose = false;
+            break;
+          }
+        }
+      }
+      
+      const spawnMode = evt.spawnMode || 'instant';
+      let actualSpawnPos = spawnPos;
+      let walkToPos = null;
+      
+      if (spawnMode === 'walk-in') {
+        // Start off-screen, walk to target position
+        walkToPos = { x: spawnPos.x, y: spawnPos.y || 0, z: spawnPos.z || 0.5 };
+        // Pick entry direction: come from nearest edge (left/right/front)
+        const fromLeft = spawnPos.x <= 0;
+        actualSpawnPos = { 
+          x: fromLeft ? -8 : 8, 
+          y: spawnPos.y || 0, 
+          z: spawnPos.z || 0.5 
+        };
+      }
+      
+      addWorker({
+        id: evt.id,
+        model: evt.model || `worker-${(idx % 4 + 1) * 1000}`,
+        traits: evt.traits || null,
+        task: evt.task || evt.id,
+        animation: (spawnMode === 'walk-in') ? 'Walking' : (evt.animation || 'Standing_Idle'),
+        pos: actualSpawnPos,
+        rotation: evt.rotation,
+        scale: evt.scale,
+        spawnMode: spawnMode
+      }, idx);
+      
+      // If walk-in, queue a move to the target position
+      if (spawnMode === 'walk-in' && walkToPos) {
+        setTimeout(() => {
+          const w = activeWorkers.get(evt.id);
+          if (w) {
+            w.moveTarget = new THREE.Vector3(walkToPos.x, walkToPos.y, walkToPos.z);
+            w.moveSpeed = evt.walkSpeed || 1.2;
+            w._walkInAnim = evt.animation || 'Standing_Idle'; // switch to this after arriving
+          }
+        }, 100);
+      }
+      // Auto-assign profile with model ID for chat
+      const mid = (evt.model || '').replace('worker-', '');
+      if (mid && !chatProfiles[evt.id]) {
+        chatProfiles[evt.id] = {
+          name: evt.task || evt.id,
+          color: CHAT_COLORS[chatColorIdx++ % CHAT_COLORS.length],
+          mferId: mid
+        };
+      }
+      break;
+    }
+
+    case 'despawn': {
+      const wd = activeWorkers.get(evt.id);
+      if (wd && evt.mode !== 'scale') {
+        // Walk-out: move off-screen then remove
+        const curX = wd.model.position.x;
+        const exitX = curX <= 0 ? -8 : 8;
+        const exitZ = wd.model.position.z;
+        wd.moveTarget = new THREE.Vector3(exitX, wd.model.position.y, exitZ);
+        wd.moveSpeed = evt.walkSpeed || 1.5;
+        wd._despawning = true;
+        // Switch to walking animation
+        loadFBXAnimation('Walking').then(clip => {
+          const rc = retargetClip(clip, wd.model);
+          wd.mixer = applyAnimation(wd.model, rc, wd.mixer);
+        }).catch(() => {});
+        // Face exit direction
+        wd.model.rotation.y = curX <= 0 ? -Math.PI/2 : Math.PI/2;
+      } else {
+        removeWorker(evt.id);
+      }
+      break;
+    }
+
+    case 'move': {
+      const wm = activeWorkers.get(evt.id);
+      if (wm) {
+        wm.moveTarget = new THREE.Vector3(evt.x ?? wm.model.position.x, evt.y ?? 0, evt.z ?? wm.model.position.z);
+        wm.moveSpeed = evt.speed || 0.4;
+        if (evt.x !== undefined || evt.z !== undefined) {
+          const dir = wm.moveTarget.clone().sub(wm.model.position);
+          if (dir.length() > 0.01) wm.model.rotation.y = Math.atan2(dir.x, dir.z);
+        }
+        // Auto-play walk animation during movement
+        const walkAnim = evt.animation || 'Happy_Walking_Forward_InPlace';
+        loadFBXAnimation(walkAnim).then(clip => {
+          const retargetedClip = retargetClip(clip, wm.model);
+          wm.mixer = applyAnimation(wm.model, retargetedClip, wm.mixer);
+        });
+      }
+      if (evt.id === 'main' && mainModel) {
+        mainModel._moveTarget = new THREE.Vector3(evt.x ?? mainModel.position.x, evt.y ?? 0, evt.z ?? mainModel.position.z);
+        mainModel._moveSpeed = evt.speed || 0.4;
+        // Auto-play walk animation for main model
+        const walkAnim = evt.animation || 'Happy_Walking_Forward_InPlace';
+        loadFBXAnimation(walkAnim).then(clip => {
+          const retargetedClip = retargetClip(clip, mainModel);
+          mainModel._mixer = applyAnimation(mainModel, retargetedClip, mainModel._mixer);
+        });
+      }
+      break;
+    }
+
+    case 'face': {
+      const wf = activeWorkers.get(evt.id);
+      const model = evt.id === 'main' ? mainModel : wf?.model;
+      if (model) {
+        if (evt.target === 'camera') model.rotation.y = Math.PI;
+        else if (evt.target === 'main' && mainModel) {
+          const d = mainModel.position.clone().sub(model.position);
+          model.rotation.y = Math.atan2(d.x, d.z);
+        } else if (typeof evt.target === 'string' && activeWorkers.has(evt.target)) {
+          const tw = activeWorkers.get(evt.target);
+          const d2 = tw.model.position.clone().sub(model.position);
+          model.rotation.y = Math.atan2(d2.x, d2.z);
+        }
+      }
+      break;
+    }
+
+    case 'anim': {
+      if (evt.id === 'main' && mainModel && evt.animation) {
+        if (mainModel._glbMixer) {
+          mainModel._glbMixer.stopAllAction();
+          const gi = mixers.indexOf(mainModel._glbMixer);
+          if (gi >= 0) mixers.splice(gi, 1);
+          mainModel._glbMixer = null;
+        }
+        loadFBXAnimation(evt.animation).then(clip => {
+          const retargetedClip = retargetClip(clip, mainModel);
+          mainModel._mixer = applyAnimation(mainModel, retargetedClip, mainModel._mixer);
+        });
+        break;
+      }
+      const wa = activeWorkers.get(evt.id);
+      if (wa && evt.animation) {
+        loadFBXAnimation(evt.animation).then(clip => {
+          const retargetedClip = retargetClip(clip, wa.model);
+          wa.mixer = applyAnimation(wa.model, retargetedClip, wa.mixer);
+        });
+      }
+      break;
+    }
+
+    case 'say': {
+      const ws = activeWorkers.get(evt.id);
+      if (ws) {
+        if (evt.text) {
+          // Hide ALL other speech bubbles first (one speaker at a time)
+          activeWorkers.forEach((ow, oid) => {
+            if (oid !== evt.id && ow.speechDiv) {
+              ow.speechDiv.classList.remove('visible');
+              if (ow._sayTimer) { clearTimeout(ow._sayTimer); ow._sayTimer = null; }
+            }
+          });
+          if (!ws.speechDiv) {
+            ws.speechDiv = document.createElement('div');
+            ws.speechDiv.className = 'bubble speech';
+            ws.speechLabel = new CSS2DObject(ws.speechDiv);
+            ws.speechLabel.position.set(0, 1.5, 0);
+            ws.model.add(ws.speechLabel);
+          }
+          ws.speechDiv.textContent = evt.text;
+          ws.speechDiv.classList.add('visible');
+          if (ws._sayTimer) clearTimeout(ws._sayTimer);
+          // Auto-duration: ~80ms per char, min 1.5s, max 3.5s (keeps bubbles snappy)
+          const autoDur = Math.min(3500, Math.max(1500, evt.text.length * 80));
+          const hideDur = Math.min(4000, evt.duration || autoDur); // hard cap at 4s
+          if (window._captureMode) {
+            // In capture mode, use simulated timers
+            window._simTimers = window._simTimers || [];
+            window._simTimers.push({ remaining: hideDur / 1000, fn: () => ws.speechDiv.classList.remove('visible') });
+          } else {
+            ws._sayTimer = setTimeout(() => ws.speechDiv.classList.remove('visible'), hideDur);
+          }
+        }
+      }
+      if (evt.text) addChatMessage(evt.id, evt.text);
+      if (evt.id === 'main') updateMainStatus(undefined, undefined, evt.text);
+      break;
+    }
+
+    case 'think':
+      if (evt.id === 'main' || !evt.id) updateMainStatus(undefined, evt.text || evt.thought, undefined);
+      break;
+
+    case 'camera': {
+      if (evt.autoRotate !== undefined) controls.autoRotate = evt.autoRotate;
+      if (evt.autoRotateSpeed !== undefined) controls.autoRotateSpeed = evt.autoRotateSpeed;
+      
+      // Support preset names (e.g., "wide", "close", "random")
+      if (evt.preset) {
+        if (evt.preset === 'random') {
+          window.randomCameraPreset();
+        } else {
+          window.applyCameraPreset(evt.preset, evt.duration || 1500);
+        }
+        break;
+      }
+      
+      const dur = evt.duration || 1500;
+      const startPos = camera.position.clone();
+      const startTarget = controls.target.clone();
+      const endPos = evt.pos ? new THREE.Vector3(evt.pos.x, evt.pos.y, evt.pos.z) : startPos.clone();
+      const endTarget = evt.lookAt ? new THREE.Vector3(evt.lookAt.x, evt.lookAt.y, evt.lookAt.z) : startTarget.clone();
+      
+      if (evt.follow) {
+        const fw = evt.follow === 'main' ? mainModel : activeWorkers.get(evt.follow)?.model;
+        if (fw) { endTarget.copy(fw.position); endTarget.y += 1.5; }
+      }
+      if (evt.fov) { camera.fov = evt.fov; camera.updateProjectionMatrix(); }
+      
+      // Store camera transition state (ticked by animate loop or capture loop)
+      window._cameraTween = {
+        startPos, endPos, startTarget, endTarget,
+        duration: dur, elapsed: 0, active: true
+      };
+      // In real-time mode, also run rAF for backwards compat
+      if (!window._captureMode) {
+        if (window._cameraAnim) cancelAnimationFrame(window._cameraAnim);
+        const startTime = Date.now();
+        function animateCamera() {
+          const t = Math.min((Date.now() - startTime) / dur, 1);
+          const ease = t < 0.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
+          camera.position.lerpVectors(startPos, endPos, ease);
+          controls.target.lerpVectors(startTarget, endTarget, ease);
+          controls.update();
+          if (t < 1) window._cameraAnim = requestAnimationFrame(animateCamera);
+          else window._cameraTween.active = false;
+        }
+        if (!startPos.equals(endPos) || !startTarget.equals(endTarget)) animateCamera();
+      }
+      break;
+    }
+
+    case 'world': {
+      // Hot-swap world mid-scene — config can be a URL string or inline object
+      const wc = evt.config;
+      if (typeof wc === 'string') {
+        try {
+          const resp = await fetch(wc);
+          const worldConfig = await resp.json();
+          await loadWorld(worldConfig);
+        } catch (e) { console.warn('World load failed:', wc, e); }
+      } else if (wc) {
+        await loadWorld(wc);
+      }
+      break;
+    }
+
+    case 'complete': {
+      const w = activeWorkers.get(evt.id);
+      if (w) {
+        w.labelDiv.textContent = '✅ ' + (evt.result || 'done').substring(0, 60);
+        w.labelDiv.style.color = '#4ade80';
+      }
+      break;
+    }
+
+    case 'error': {
+      const we = activeWorkers.get(evt.id);
+      if (we) {
+        we.labelDiv.textContent = '❌ ' + (evt.error || 'error');
+        we.labelDiv.style.color = '#f87171';
+      }
+      break;
+    }
+
+    case 'clear':
+      for (const [id] of activeWorkers) removeWorker(id);
+      workerIndex = 0;
+      updateMainStatus('idle', '', '');
+      break;
+  }
+}
+
+// ============================================================
+// EVENT POLLING (file mode) or accept events via postMessage
+// ============================================================
+let lastEventOffset = 0;
+
+async function pollEvents() {
+  try {
+    const res = await fetch(EVENTS_URL + '?t=' + Date.now());
+    if (!res.ok) return;
+    const text = await res.text();
+    if (text.length < lastEventOffset) lastEventOffset = 0;
+    if (text.length <= lastEventOffset) return;
+    
+    const newText = text.substring(lastEventOffset);
+    lastEventOffset = text.length;
+    
+    const lines = newText.split('\n').filter(l => l.trim());
+    let parsedEvents = [];
+    for (const line of lines) {
+      try { parsedEvents.push(JSON.parse(line)); } catch (e) {}
+    }
+    
+    // On fresh page load, trim to last clear
+    if (lastEventOffset === text.length && parsedEvents.length > 10) {
+      let lastClearIdx = -1;
+      for (let i = parsedEvents.length - 1; i >= 0; i--) {
+        if (parsedEvents[i].event === 'clear') { lastClearIdx = i; break; }
+      }
+      if (lastClearIdx >= 0) parsedEvents = parsedEvents.slice(lastClearIdx);
+    }
+    
+    for (const evt of parsedEvents) handleEvent(evt);
+  } catch (e) {}
+}
+
+// Accept events via window.postMessage (for headless capture)
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.event) handleEvent(e.data);
+  if (e.data && e.data.type === 'events') {
+    for (const evt of e.data.events) handleEvent(evt);
+  }
+});
+
+// Expose for programmatic control
+window.handleEvent = handleEvent;
+window.loadWorld = loadWorld;
+window.scene = scene;
+window.camera = camera;
+window.renderer = renderer;
+window.mixers = mixers;
+window.activeWorkers = activeWorkers;
+window.mainModel = mainModel;
+window.controls = controls;
+window.gameClock = gameClock;
+window.css2dRenderer = css2dRenderer;
+window._captureMode = false; // set true to stop rAF loop
+
+if (EVENTS_URL && EVENTS_URL !== '__none__') {
+  setInterval(pollEvents, 800);
+  pollEvents();
+}
+
+// ============================================================
+// ANIMATION LOOP
+// ============================================================
+function animate() {
+  if (!window._captureMode) requestAnimationFrame(animate);
+  else return; // In capture mode, external script controls the loop
+  const delta = gameClock.getDelta();
+  for (const m of mixers) m.update(delta);
+
+  for (const [id, w] of activeWorkers) {
+    w.currentScale = THREE.MathUtils.lerp(w.currentScale, w.targetScale, 0.06);
+    w.model.scale.setScalar(w.currentScale);
+    if (w.currentScale > 0.1) w.labelDiv.classList.add('visible');
+    if (w.targetScale === 0) w.labelDiv.classList.remove('visible');
+    if (w.moveTarget) {
+      w._wasMoving = true;
+      const dist = w.model.position.distanceTo(w.moveTarget);
+      if (dist > 0.02) {
+        const step = (w.moveSpeed || 0.4) * delta;
+        if (step >= dist) { w.model.position.copy(w.moveTarget); w.moveTarget = null; }
+        else {
+          const dir3 = w.moveTarget.clone().sub(w.model.position).normalize();
+          w.model.position.addScaledVector(dir3, step);
+        }
+      } else { w.model.position.copy(w.moveTarget); w.moveTarget = null; }
+    }
+    // Auto-switch animation when movement completes
+    if (!w.moveTarget && w._wasMoving) {
+      w._wasMoving = false;
+      if (w._despawning) {
+        // Walk-out complete — remove from scene
+        w.targetScale = 0;
+        w.currentScale = 0; // instant removal, no shrink
+      } else {
+        // Switch to target animation (walk-in arrival or idle)
+        const targetAnim = w._walkInAnim || 'Standing_Idle';
+        w._walkInAnim = null;
+        loadFBXAnimation(targetAnim).then(clip => {
+          const rc = retargetClip(clip, w.model);
+          w.mixer = applyAnimation(w.model, rc, w.mixer);
+        });
+      }
+    }
+    if (w.targetScale === 0 && w.currentScale < 0.01) {
+      w.label.removeFromParent();
+      if (w.speechLabel) w.speechLabel.removeFromParent();
+      scene.remove(w.model);
+      if (w.mixer) { const idx = mixers.indexOf(w.mixer); if (idx >= 0) mixers.splice(idx, 1); }
+      activeWorkers.delete(id);
+    }
+  }
+
+  if (mainModel) {
+    if (mainModel._moveTarget) {
+      const dist = mainModel.position.distanceTo(mainModel._moveTarget);
+      if (dist > 0.02) {
+        const mDir = mainModel._moveTarget.clone().sub(mainModel.position);
+        mDir.y = 0;
+        if (mDir.length() > 0.01) mainModel.rotation.y = Math.atan2(mDir.x, mDir.z);
+        const mStep = (mainModel._moveSpeed || 0.4) * delta;
+        if (mStep >= dist) { mainModel.position.copy(mainModel._moveTarget); mainModel._moveTarget = null; }
+        else mainModel.position.addScaledVector(mDir.normalize(), mStep);
+      } else { mainModel.position.copy(mainModel._moveTarget); mainModel._moveTarget = null; }
+    }
+    mainModel.position.y = Math.sin(Date.now() * 0.0008) * 0.012;
+  }
+
+  controls.update();
+  if (window.composer) {
+    window.composer.render();
+  } else {
+    renderer.render(scene, camera);
+  }
+  css2dRenderer.render(scene, camera);
+  clampBubblesToViewport();
+}
+animate();
+
+// Clamp all visible bubbles/labels to stay within viewport
+// In capture mode: uses position:fixed to override CSS2DRenderer
+// In real-time: modifies transform (will be overwritten next frame, but that's fine)
+function clampBubblesToViewport() {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const margin = 10;
+  document.querySelectorAll('.bubble.visible, .worker-label.visible').forEach(el => {
+    const t = el.style.transform;
+    const match = t.match(/translate\(-50%,\s*-50%\)\s*translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
+    if (!match) return;
+    const w = el.offsetWidth || 200;
+    const h = el.offsetHeight || 55;
+    let cx = parseFloat(match[1]);
+    let cy = parseFloat(match[2]);
+    let left = cx - w / 2;
+    let top = cy - h / 2;
+    const needsClamp = left < margin || top < margin || left + w > vw - margin || top + h > vh - margin;
+    if (!needsClamp) {
+      // Remove overlay clone, show original
+      if (el._overlayClone && el._overlayClone.parentElement) {
+        el._overlayClone.parentElement.removeChild(el._overlayClone);
+      }
+      el.style.opacity = '';
+      return;
+    }
+    left = Math.max(margin, Math.min(vw - w - margin, left));
+    top = Math.max(margin, Math.min(vh - h - margin, top));
+    // Move to body to escape CSS2DRenderer's overflow:hidden container
+    if (el.parentElement && el.parentElement.parentElement?.id !== 'bubble-overlay') {
+      let overlay = document.getElementById('bubble-overlay');
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'bubble-overlay';
+        overlay.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:1000;';
+        document.body.appendChild(overlay);
+      }
+      // Clone into overlay (original stays in CSS2D for position tracking)
+      el._overlayClone = el._overlayClone || el.cloneNode(true);
+      el._overlayClone.style.position = 'absolute';
+      el._overlayClone.style.left = left + 'px';
+      el._overlayClone.style.top = top + 'px';
+      el._overlayClone.style.transform = 'none';
+      el._overlayClone.style.opacity = '1';
+      el._overlayClone.textContent = el.textContent;
+      el._overlayClone.className = el.className;
+      if (!el._overlayClone.parentElement) overlay.appendChild(el._overlayClone);
+      // Hide the original (still in CSS2D container)
+      el.style.opacity = '0';
+    }
+  });
+}
+window.clampBubblesToViewport = clampBubblesToViewport;
+
+// Auto-frame camera to fit all active characters + main model
+// Returns {pos, lookAt} suitable for a camera event
+function autoFrameCharacters(padding = 1.5) {
+  const positions = [];
+  if (mainModel) positions.push(mainModel.position.clone());
+  for (const [, w] of activeWorkers) {
+    if (w.currentScale > 0.1) positions.push(w.model.position.clone());
+  }
+  if (positions.length === 0) return null;
+  
+  // Compute bounding box center
+  const center = new THREE.Vector3();
+  for (const p of positions) center.add(p);
+  center.divideScalar(positions.length);
+  center.y = 1.2; // look at chest height
+  
+  // Compute spread (max distance from center)
+  let maxSpread = 0;
+  for (const p of positions) {
+    const d = Math.hypot(p.x - center.x, p.z - center.z);
+    if (d > maxSpread) maxSpread = d;
+  }
+  
+  // Camera distance based on spread + padding
+  const dist = Math.max(4, maxSpread * 2 + padding + 2);
+  const camY = Math.max(2.2, center.y + 1.0 + maxSpread * 0.3);
+  
+  return {
+    pos: { x: center.x, y: camY, z: center.z + dist },
+    lookAt: { x: center.x, y: center.y, z: center.z }
+  };
+}
+window.autoFrameCharacters = autoFrameCharacters;
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  if (window.composer) window.composer.setSize(window.innerWidth, window.innerHeight);
+  css2dRenderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ============================================================
+// LOAD INITIAL WORLD
+// ============================================================
+fetch(WORLD_URL + '?t=' + Date.now())
+  .then(r => r.json())
+  .then(config => loadWorld(config))
+  .catch(() => {
+    // Default: void world with studio lighting
+    applyLighting('studio');
+    GROUND_PRESETS.grid({ color: 0x454865, size: 20, divisions: 40 });
+  });
+
+</script>
+</body>
+</html>

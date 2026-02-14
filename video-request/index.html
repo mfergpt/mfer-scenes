@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mfer scene generator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Courier New', monospace;
+    background: #0a0a0a;
+    color: #e0e0e0;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+  h1 {
+    font-size: 24px;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .subtitle { color: #666; font-size: 13px; margin-bottom: 30px; }
+
+  /* Form */
+  .form-section {
+    background: #141414;
+    border: 1px solid #222;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 30px;
+  }
+  .form-row { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .form-row:last-child { margin-bottom: 0; }
+  input[type="text"] {
+    flex: 1;
+    min-width: 200px;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+  input[type="text"]:focus { border-color: #555; }
+  input[type="text"]::placeholder { color: #555; }
+  select {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    outline: none;
+    min-width: 140px;
+  }
+  button.submit {
+    background: #fff;
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button.submit:hover { background: #ddd; }
+  button.submit:disabled { background: #444; color: #888; cursor: not-allowed; }
+
+  /* Gallery */
+  .gallery-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .gallery-header h2 { font-size: 18px; color: #fff; }
+  .gallery-header .count { color: #666; font-size: 13px; }
+
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .video-card {
+    background: #141414;
+    border: 1px solid #222;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .video-card:hover { border-color: #444; }
+  .video-card video {
+    width: 100%;
+    display: block;
+    background: #000;
+    aspect-ratio: 16/9;
+    object-fit: cover;
+  }
+  .video-card .info {
+    padding: 12px 16px;
+  }
+  .video-card .prompt-text {
+    font-size: 13px;
+    color: #ccc;
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+  .video-card .meta {
+    font-size: 11px;
+    color: #555;
+    display: flex;
+    gap: 12px;
+  }
+  .video-card .meta .tag {
+    background: #1a1a1a;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  /* Status badges */
+  .status {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+  }
+  .status.queued { background: #332800; color: #ffaa00; }
+  .status.generating { background: #002233; color: #00aaff; animation: pulse 1.5s infinite; }
+  .status.done { background: #003300; color: #00ff44; }
+  .status.failed { background: #330000; color: #ff4444; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  /* Pending card */
+  .video-card .pending-placeholder {
+    aspect-ratio: 16/9;
+    background: #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .spinner {
+    width: 24px; height: 24px;
+    border: 2px solid #333;
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .pending-text { color: #555; font-size: 12px; }
+
+  /* Existing videos section */
+  .divider { border: none; border-top: 1px solid #222; margin: 40px 0 30px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>mfer scene generator 🎬</h1>
+  <p class="subtitle">describe a scene → get a 3d mfer video. takes ~2-4 min.</p>
+
+  <div class="form-section">
+    <div class="form-row">
+      <input type="text" id="prompt" placeholder="mfer 8292 creating mferGPT in a secret lab..." autofocus>
+    </div>
+    <div class="form-row">
+      <select id="world"></select>
+      <select id="style">
+        <option value="vine">vine (~3s)</option>
+        <option value="short">short (~5s)</option>
+        <option value="skit" selected>skit (~15s)</option>
+      </select>
+      <select id="model">
+        <option value="gemma3:12b" selected>gemma (local, $0)</option>
+        <option value="haiku">haiku (fast)</option>
+        <option value="sonnet">sonnet (balanced)</option>
+        <option value="opus">opus (best)</option>
+      </select>
+      <button class="submit" id="submitBtn" onclick="submitRequest()">generate</button>
+    </div>
+    <div class="form-row" style="margin-top:4px;">
+      <span id="modelInfo" style="color:#666;font-size:12px;"></span>
+    </div>
+  </div>
+
+  <div class="gallery-header">
+    <h2>your videos</h2>
+    <span class="count" id="videoCount"></span>
+  </div>
+  <div class="video-grid" id="gallery"></div>
+
+  <hr class="divider">
+
+  <div class="gallery-header">
+    <h2>existing library</h2>
+    <span class="count" id="libCount"></span>
+  </div>
+  <div class="video-grid" id="library"></div>
+</div>
+
+<script>
+const API = '';
+let pollTimer = null;
+
+async function loadWorlds() {
+  const sel = document.getElementById('world');
+  try {
+    const worlds = await (await fetch(API + '/api/worlds')).json();
+    worlds.forEach(w => {
+      const opt = document.createElement('option');
+      opt.value = w;
+      opt.textContent = w;
+      if (w === 'void') opt.selected = true;
+      sel.appendChild(opt);
+    });
+  } catch(e) {
+    sel.innerHTML = '<option value="void">void</option>';
+  }
+}
+
+async function submitRequest() {
+  const prompt = document.getElementById('prompt').value.trim();
+  if (!prompt) return;
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = 'submitting...';
+
+  try {
+    await fetch(API + '/api/request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prompt,
+        world: document.getElementById('world').value,
+        style: document.getElementById('style').value,
+        model: document.getElementById('model').value,
+        characters: '',  // parsed from prompt server-side
+      })
+    });
+    document.getElementById('prompt').value = '';
+    loadRequests();
+    startPolling();
+  } catch(e) {
+    alert('failed: ' + e.message);
+  }
+  btn.disabled = false;
+  btn.textContent = 'generate';
+}
+
+document.getElementById('prompt').addEventListener('keydown', e => {
+  if (e.key === 'Enter') submitRequest();
+});
+
+function renderCard(req) {
+  const card = document.createElement('div');
+  card.className = 'video-card';
+
+  if (req.status === 'done' && req.video) {
+    card.innerHTML = `
+      <video src="${req.video}" controls preload="none" loop></video>
+      <div class="info">
+        <div class="prompt-text">${esc(req.prompt)}</div>
+        <div class="meta">
+          <span class="tag">${req.world}</span>${req.characters ? ` <span class="tag">#${req.characters}</span>` : ""}
+          <span class="tag">${req.style}</span>
+          ${req.model ? `<span class="tag">${req.model}</span>` : ''}
+          ${req.size ? `<span class="tag">${req.size}</span>` : ''}
+          <span class="status done">done</span>
+        </div>
+      </div>`;
+  } else if (req.status === 'failed') {
+    card.innerHTML = `
+      <div class="pending-placeholder">
+        <span style="font-size:24px">💀</span>
+        <span class="pending-text">${esc(req.error || 'generation failed')}</span>
+      </div>
+      <div class="info">
+        <div class="prompt-text">${esc(req.prompt)}</div>
+        <div class="meta">
+          <span class="tag">${req.world}</span>${req.characters ? ` <span class="tag">#${req.characters}</span>` : ""}
+          <span class="status failed">failed</span>
+        </div>
+      </div>`;
+  } else {
+    card.innerHTML = `
+      <div class="pending-placeholder">
+        <div class="spinner"></div>
+        <span class="pending-text">${req.status === 'generating' ? 'rendering...' : req.queue_position ? `queued (#${req.queue_position} of ${req.queue_total})` : 'queued...'}</span>
+      </div>
+      <div class="info">
+        <div class="prompt-text">${esc(req.prompt)}</div>
+        <div class="meta">
+          <span class="tag">${req.world}</span>${req.characters ? ` <span class="tag">#${req.characters}</span>` : ""}
+          <span class="status ${req.status}">${req.status}</span>
+        </div>
+      </div>`;
+  }
+  return card;
+}
+
+async function loadRequests() {
+  try {
+    const reqs = await (await fetch(API + '/api/requests')).json();
+    const gallery = document.getElementById('gallery');
+    document.getElementById('videoCount').textContent = reqs.length ? `${reqs.length} request${reqs.length>1?'s':''}` : '';
+
+    // Smart update: only re-render cards whose status changed (don't nuke playing videos)
+    const existingCards = gallery.querySelectorAll('.video-card');
+    const existingMap = {};
+    existingCards.forEach((card, i) => {
+      const statusEl = card.querySelector('.status');
+      existingMap[i] = { el: card, status: statusEl?.textContent?.trim() || '', hasVideo: !!card.querySelector('video') };
+    });
+
+    // Check if we need a full re-render (count changed or any status changed)
+    let needsRerender = reqs.length !== existingCards.length;
+    if (!needsRerender) {
+      for (let i = 0; i < reqs.length; i++) {
+        const existing = existingMap[i];
+        if (!existing || existing.status !== reqs[i].status) {
+          needsRerender = true;
+          break;
+        }
+      }
+    }
+
+    if (needsRerender) {
+      // Check if any video is currently playing — if so, skip this update
+      const playingVideo = gallery.querySelector('video:not([paused])');
+      const isPlaying = playingVideo && !playingVideo.paused && playingVideo.currentTime > 0;
+      if (!isPlaying) {
+        gallery.innerHTML = '';
+        reqs.forEach(r => gallery.appendChild(renderCard(r)));
+        // Re-observe new videos for lazy loading
+        gallery.querySelectorAll('video').forEach(v => videoObserver.observe(v));
+      }
+    }
+
+    // If anything still pending, keep polling
+    const pending = reqs.some(r => r.status === 'queued' || r.status === 'generating');
+    if (pending) startPolling(); else stopPolling();
+  } catch(e) {}
+}
+
+function startPolling() {
+  if (pollTimer) return;
+  pollTimer = setInterval(loadRequests, 3000);
+}
+function stopPolling() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
+
+async function loadLibrary() {
+  // Load existing output videos
+  try {
+    const resp = await fetch(API + '/output/');
+    const html = await resp.text();
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+    const links = [...doc.querySelectorAll('a')].map(a => a.href).filter(h => h.endsWith('.mp4'));
+    const lib = document.getElementById('library');
+    const files = links.map(l => l.split('/').pop()).filter(f => !f.startsWith('req-')).reverse().slice(0, 20);
+    document.getElementById('libCount').textContent = `${files.length} videos`;
+
+    files.forEach(f => {
+      const card = document.createElement('div');
+      card.className = 'video-card';
+      const name = f.replace('.mp4','').replace(/-/g,' ');
+      card.innerHTML = `
+        <video src="/output/${f}" controls preload="none" loop></video>
+        <div class="info">
+          <div class="prompt-text">${esc(name)}</div>
+        </div>`;
+      lib.appendChild(card);
+    });
+  } catch(e) {}
+}
+
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s || '';
+  return d.innerHTML;
+}
+
+loadWorlds();
+loadRequests();
+loadLibrary();
+
+// Load available models
+(async () => {
+  try {
+    const info = document.getElementById('modelInfo');
+    info.textContent = `tip: mention "mfer 8292" or "mfergpt" in your prompt to use specific models (any ID 0-10020)`;
+  } catch(e) {}
+})();
+
+// Lazy-load videos: only fetch when scrolled into view
+const videoObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const video = entry.target;
+      if (video.preload === 'none') {
+        video.preload = 'metadata';
+        video.load();
+      }
+      videoObserver.unobserve(video);
+    }
+  });
+}, { rootMargin: '200px' });
+
+// Observe all videos after a short delay (wait for DOM to populate)
+setTimeout(() => {
+  document.querySelectorAll('video').forEach(v => videoObserver.observe(v));
+}, 1500);
+
+// Also observe newly added videos from polling
+const origRenderCard = window.renderCard;
+const galleryObserver = new MutationObserver((mutations) => {
+  mutations.forEach(m => {
+    m.addedNodes.forEach(n => {
+      if (n.querySelector) {
+        const v = n.querySelector('video');
+        if (v) videoObserver.observe(v);
+      }
+    });
+  });
+});
+['gallery', 'library'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) galleryObserver.observe(el, { childList: true });
+});
+</script>
+</body>
+</html>

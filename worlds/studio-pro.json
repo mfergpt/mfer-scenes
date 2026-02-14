@@ -1,0 +1,27 @@
+{
+  "name": "studio-pro",
+  "description": "Professional photo studio \u2014 product shots, announcements, clean look",
+  "skybox": "skyboxes/christmas_photo_studio_07_1k.hdr",
+  "lighting": "studio",
+  "ground": {
+    "type": "solid",
+    "color": "0x9696be",
+    "size": 20,
+    "roughness": 0.3,
+    "metalness": 0.05
+  },
+  "camera": {
+    "position": [
+      0,
+      2.5,
+      5
+    ],
+    "target": [
+      0,
+      1.2,
+      0
+    ],
+    "autoRotate": false
+  },
+  "exposure": 1.0
+}

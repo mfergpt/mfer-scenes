@@ -1,0 +1,199 @@
+{
+  "name": "trading-floor",
+  "description": "Trading floor with screens \u2014 market reactions, pump/dump content",
+  "background": "#30394c",
+  "fog": 0.012,
+  "lighting": {
+    "ambient": {
+      "color": "0x2d3c64",
+      "intensity": 2.4
+    },
+    "hemi": {
+      "sky": "0x1a2040",
+      "ground": "0x050810",
+      "intensity": 2.0
+    },
+    "key": {
+      "color": "0xddddff",
+      "intensity": 3.8,
+      "pos": [
+        0,
+        8,
+        3
+      ],
+      "shadow": true
+    },
+    "fill": {
+      "color": "0x2244aa",
+      "intensity": 2.9,
+      "pos": [
+        -3,
+        3,
+        2
+      ]
+    },
+    "points": [
+      {
+        "color": "0x00ff44",
+        "intensity": 2.9,
+        "pos": [
+          -2,
+          3,
+          -3.5
+        ],
+        "distance": 8.0
+      },
+      {
+        "color": "0xff2222",
+        "intensity": 2.9,
+        "pos": [
+          2,
+          3,
+          -3.5
+        ],
+        "distance": 8.0
+      },
+      {
+        "color": "0x0088ff",
+        "intensity": 2.0,
+        "pos": [
+          0,
+          2,
+          -3.5
+        ],
+        "distance": 6.0
+      }
+    ],
+    "rim": {
+      "color": "0x2244aa",
+      "intensity": 2.4,
+      "pos": [
+        0,
+        3,
+        -4
+      ]
+    }
+  },
+  "ground": {
+    "type": "solid",
+    "color": "0x6679ad",
+    "size": 16,
+    "roughness": 0.3
+  },
+  "primitives": [
+    {
+      "shape": "plane",
+      "size": [
+        12,
+        4
+      ],
+      "color": "0x505d79",
+      "position": [
+        0,
+        2,
+        -4
+      ],
+      "roughness": 0.5
+    },
+    {
+      "shape": "box",
+      "size": [
+        3,
+        1.8,
+        0.05
+      ],
+      "color": "0x367936",
+      "position": [
+        -2,
+        2.5,
+        -3.9
+      ],
+      "emissive": "0x00ff44",
+      "emissiveIntensity": 0.15,
+      "roughness": 0.05,
+      "metalness": 0.9
+    },
+    {
+      "shape": "box",
+      "size": [
+        3,
+        1.8,
+        0.05
+      ],
+      "color": "0x793636",
+      "position": [
+        2,
+        2.5,
+        -3.9
+      ],
+      "emissive": "0xff2222",
+      "emissiveIntensity": 0.15,
+      "roughness": 0.05,
+      "metalness": 0.9
+    },
+    {
+      "shape": "box",
+      "size": [
+        2,
+        1.2,
+        0.05
+      ],
+      "color": "0x365079",
+      "position": [
+        0,
+        1.5,
+        -3.9
+      ],
+      "emissive": "0x0088ff",
+      "emissiveIntensity": 0.1,
+      "roughness": 0.05,
+      "metalness": 0.9
+    },
+    {
+      "shape": "box",
+      "size": [
+        1.4,
+        0.05,
+        0.6
+      ],
+      "color": "0x7979a3",
+      "position": [
+        -1.5,
+        0.72,
+        0.5
+      ],
+      "roughness": 0.3,
+      "metalness": 0.3
+    },
+    {
+      "shape": "box",
+      "size": [
+        1.4,
+        0.05,
+        0.6
+      ],
+      "color": "0x7979a3",
+      "position": [
+        1.5,
+        0.72,
+        0.5
+      ],
+      "roughness": 0.3,
+      "metalness": 0.3
+    }
+  ],
+  "camera": {
+    "position": [
+      0,
+      3,
+      6
+    ],
+    "target": [
+      0,
+      1.5,
+      0
+    ],
+    "autoRotate": false
+  },
+  "exposure": 1.0
+}

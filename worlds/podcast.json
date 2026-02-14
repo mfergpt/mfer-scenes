@@ -1,0 +1,234 @@
+{
+  "name": "podcast",
+  "description": "Podcast studio with two mic positions, warm lighting. Interviews, deep convos.",
+  "background": "#3e3a4c",
+  "fog": 0.015,
+  "envMap": "skyboxes/studio_small_09_1k.hdr",
+  "envMapIntensity": 1.2,
+  "lighting": "cinematic",
+  "ground": {
+    "type": "plane",
+    "color": "0x8a84ad",
+    "size": 16
+  },
+  "primitives": [
+    {
+      "shape": "plane",
+      "size": [
+        10,
+        5
+      ],
+      "color": "0x847ea3",
+      "position": [
+        0,
+        2.5,
+        -3
+      ],
+      "roughness": 0.9,
+      "doubleSide": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        1.0,
+        0.65,
+        0.5
+      ],
+      "color": "0xa396bf",
+      "position": [
+        -1.2,
+        0.32,
+        -0.5
+      ],
+      "roughness": 0.7
+    },
+    {
+      "shape": "box",
+      "size": [
+        1.0,
+        0.65,
+        0.5
+      ],
+      "color": "0xa396bf",
+      "position": [
+        1.2,
+        0.32,
+        -0.5
+      ],
+      "roughness": 0.7
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.015,
+        0.015,
+        0.5,
+        8
+      ],
+      "color": "0xffffff",
+      "position": [
+        -1.2,
+        0.9,
+        -0.3
+      ],
+      "metalness": 0.8,
+      "roughness": 0.2
+    },
+    {
+      "shape": "sphere",
+      "size": [
+        0.04,
+        12,
+        12
+      ],
+      "color": "0xbababa",
+      "position": [
+        -1.2,
+        1.17,
+        -0.3
+      ],
+      "metalness": 0.7,
+      "roughness": 0.3
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.015,
+        0.015,
+        0.5,
+        8
+      ],
+      "color": "0xffffff",
+      "position": [
+        1.2,
+        0.9,
+        -0.3
+      ],
+      "metalness": 0.8,
+      "roughness": 0.2
+    },
+    {
+      "shape": "sphere",
+      "size": [
+        0.04,
+        12,
+        12
+      ],
+      "color": "0xbababa",
+      "position": [
+        1.2,
+        1.17,
+        -0.3
+      ],
+      "metalness": 0.7,
+      "roughness": 0.3
+    },
+    {
+      "shape": "sphere",
+      "size": [
+        0.05,
+        16,
+        16
+      ],
+      "color": "0xffbaba",
+      "position": [
+        -1.2,
+        1.2,
+        -0.28
+      ],
+      "emissive": "0xff2222",
+      "emissiveIntensity": 2.0
+    },
+    {
+      "shape": "box",
+      "size": [
+        3,
+        1.5,
+        0.08
+      ],
+      "color": "0x6c6789",
+      "position": [
+        0,
+        3,
+        -2.8
+      ],
+      "roughness": 0.9
+    },
+    {
+      "shape": "box",
+      "size": [
+        2.6,
+        0.06,
+        0.08
+      ],
+      "color": "0xffffba",
+      "position": [
+        0,
+        3.8,
+        -2.8
+      ],
+      "emissive": "0xff6633",
+      "emissiveIntensity": 1.5
+    },
+    {
+      "shape": "box",
+      "size": [
+        2.6,
+        0.06,
+        0.08
+      ],
+      "color": "0xffffba",
+      "position": [
+        0,
+        2.2,
+        -2.8
+      ],
+      "emissive": "0xff6633",
+      "emissiveIntensity": 1.0
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.3,
+        0.3,
+        0.3
+      ],
+      "color": "0x8e89bf",
+      "position": [
+        -3,
+        0.15,
+        -1.5
+      ],
+      "roughness": 0.8
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.3,
+        0.3,
+        0.3
+      ],
+      "color": "0x8e89bf",
+      "position": [
+        3,
+        0.15,
+        -1.5
+      ],
+      "roughness": 0.8
+    }
+  ],
+  "camera": {
+    "position": [
+      0,
+      2.2,
+      4.5
+    ],
+    "target": [
+      0,
+      1.1,
+      -0.3
+    ],
+    "autoRotate": false
+  },
+  "exposure": 1.0
+}

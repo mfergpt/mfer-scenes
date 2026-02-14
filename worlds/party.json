@@ -1,0 +1,281 @@
+{
+  "name": "party",
+  "description": "Neon-lit house party — dance floor, DJ booth, disco ball, speakers, strobe vibes",
+  "background": "#1a0a2e",
+  "fog": 0.015,
+  "envMap": "skyboxes/studio_small_09_1k.hdr",
+  "envMapIntensity": 0.5,
+  "lighting": {
+    "ambient": {
+      "color": "0x220044",
+      "intensity": 0.6
+    },
+    "hemi": {
+      "sky": "0x1a0033",
+      "ground": "0x0a0015",
+      "intensity": 0.5
+    },
+    "key": {
+      "color": "0xff44ff",
+      "intensity": 3.5,
+      "pos": [0, 6, 2],
+      "shadow": true
+    },
+    "fill": {
+      "color": "0x4400ff",
+      "intensity": 2.0,
+      "pos": [-4, 4, 1]
+    },
+    "points": [
+      {
+        "color": "0xff0066",
+        "intensity": 4.0,
+        "pos": [-3, 3.5, -1],
+        "distance": 12.0
+      },
+      {
+        "color": "0x00ffff",
+        "intensity": 4.0,
+        "pos": [3, 3.5, -1],
+        "distance": 12.0
+      },
+      {
+        "color": "0xff8800",
+        "intensity": 3.0,
+        "pos": [0, 2, 3],
+        "distance": 10.0
+      },
+      {
+        "color": "0x8800ff",
+        "intensity": 3.5,
+        "pos": [-2, 1, -3],
+        "distance": 8.0
+      },
+      {
+        "color": "0x00ff44",
+        "intensity": 3.0,
+        "pos": [2, 1, -3],
+        "distance": 8.0
+      }
+    ],
+    "rim": {
+      "color": "0xff00ff",
+      "intensity": 2.5,
+      "pos": [0, 3, -5]
+    }
+  },
+  "ground": {
+    "type": "solid",
+    "color": "0x2a1a3a",
+    "size": 24,
+    "roughness": 0.2,
+    "metalness": 0.4
+  },
+  "primitives": [
+    {
+      "_comment": "dance floor - reflective platform",
+      "shape": "box",
+      "size": [8, 0.12, 6],
+      "color": "0x3a2a5a",
+      "position": [0, 0.06, 0],
+      "roughness": 0.05,
+      "metalness": 0.8
+    },
+    {
+      "_comment": "dance floor glow strip left",
+      "shape": "box",
+      "size": [8, 0.04, 0.08],
+      "color": "0xff00ff",
+      "position": [0, 0.13, -3],
+      "emissive": "0xff00ff",
+      "emissiveIntensity": 3.0
+    },
+    {
+      "_comment": "dance floor glow strip right",
+      "shape": "box",
+      "size": [8, 0.04, 0.08],
+      "color": "0x00ffff",
+      "position": [0, 0.13, 3],
+      "emissive": "0x00ffff",
+      "emissiveIntensity": 3.0
+    },
+    {
+      "_comment": "dance floor glow strip front",
+      "shape": "box",
+      "size": [0.08, 0.04, 6],
+      "color": "0xff0066",
+      "position": [4, 0.13, 0],
+      "emissive": "0xff0066",
+      "emissiveIntensity": 3.0
+    },
+    {
+      "_comment": "dance floor glow strip back",
+      "shape": "box",
+      "size": [0.08, 0.04, 6],
+      "color": "0x8800ff",
+      "position": [-4, 0.13, 0],
+      "emissive": "0x8800ff",
+      "emissiveIntensity": 3.0
+    },
+    {
+      "_comment": "DJ booth base",
+      "shape": "box",
+      "size": [3, 1.2, 1.2],
+      "color": "0x2a1a4a",
+      "position": [0, 0.6, -4],
+      "roughness": 0.4,
+      "metalness": 0.3
+    },
+    {
+      "_comment": "DJ booth top surface",
+      "shape": "box",
+      "size": [3.2, 0.06, 1.4],
+      "color": "0x4a3a6a",
+      "position": [0, 1.23, -4],
+      "roughness": 0.15,
+      "metalness": 0.6
+    },
+    {
+      "_comment": "DJ booth front glow",
+      "shape": "box",
+      "size": [3, 0.06, 0.06],
+      "color": "0x00ffff",
+      "position": [0, 0.6, -3.35],
+      "emissive": "0x00ffff",
+      "emissiveIntensity": 4.0
+    },
+    {
+      "_comment": "DJ booth second glow",
+      "shape": "box",
+      "size": [3, 0.06, 0.06],
+      "color": "0xff00ff",
+      "position": [0, 0.3, -3.35],
+      "emissive": "0xff00ff",
+      "emissiveIntensity": 3.0
+    },
+    {
+      "_comment": "left speaker stack",
+      "shape": "box",
+      "size": [1.0, 1.8, 0.8],
+      "color": "0x1a1a2a",
+      "position": [-3.5, 0.9, -3.8],
+      "roughness": 0.7,
+      "metalness": 0.1
+    },
+    {
+      "_comment": "left speaker cone",
+      "shape": "cylinder",
+      "size": [0.3, 0.3, 0.1, 16],
+      "color": "0x444466",
+      "position": [-3.5, 1.1, -3.35],
+      "rotation": [1.5708, 0, 0],
+      "metalness": 0.5
+    },
+    {
+      "_comment": "right speaker stack",
+      "shape": "box",
+      "size": [1.0, 1.8, 0.8],
+      "color": "0x1a1a2a",
+      "position": [3.5, 0.9, -3.8],
+      "roughness": 0.7,
+      "metalness": 0.1
+    },
+    {
+      "_comment": "right speaker cone",
+      "shape": "cylinder",
+      "size": [0.3, 0.3, 0.1, 16],
+      "color": "0x444466",
+      "position": [3.5, 1.1, -3.35],
+      "rotation": [1.5708, 0, 0],
+      "metalness": 0.5
+    },
+    {
+      "_comment": "disco ball",
+      "shape": "sphere",
+      "size": [0.5, 16, 16],
+      "color": "0xffffff",
+      "position": [0, 5, 0],
+      "roughness": 0.0,
+      "metalness": 1.0
+    },
+    {
+      "_comment": "disco ball string",
+      "shape": "cylinder",
+      "size": [0.02, 0.02, 1.5, 4],
+      "color": "0x888888",
+      "position": [0, 6, 0],
+      "metalness": 0.8
+    },
+    {
+      "_comment": "back wall",
+      "shape": "plane",
+      "size": [18, 6],
+      "color": "0x1a0a2e",
+      "position": [0, 3, -5.5],
+      "roughness": 0.9,
+      "doubleSide": true
+    },
+    {
+      "_comment": "left wall",
+      "shape": "plane",
+      "size": [12, 6],
+      "color": "0x1a0a2e",
+      "position": [-6, 3, 0],
+      "rotation": [0, 1.5708, 0],
+      "roughness": 0.9,
+      "doubleSide": true
+    },
+    {
+      "_comment": "right wall",
+      "shape": "plane",
+      "size": [12, 6],
+      "color": "0x1a0a2e",
+      "position": [6, 3, 0],
+      "rotation": [0, -1.5708, 0],
+      "roughness": 0.9,
+      "doubleSide": true
+    },
+    {
+      "_comment": "neon sign on back wall - left",
+      "shape": "box",
+      "size": [2.5, 0.4, 0.05],
+      "color": "0xff0066",
+      "position": [-2.5, 4, -5.4],
+      "emissive": "0xff0066",
+      "emissiveIntensity": 5.0
+    },
+    {
+      "_comment": "neon sign on back wall - right",
+      "shape": "box",
+      "size": [2.5, 0.4, 0.05],
+      "color": "0x00ccff",
+      "position": [2.5, 4, -5.4],
+      "emissive": "0x00ccff",
+      "emissiveIntensity": 5.0
+    },
+    {
+      "_comment": "VIP platform left",
+      "shape": "box",
+      "size": [3, 0.3, 2.5],
+      "color": "0x3a2a5a",
+      "position": [-5, 0.15, 2],
+      "roughness": 0.3,
+      "metalness": 0.2
+    },
+    {
+      "_comment": "VIP platform right",
+      "shape": "box",
+      "size": [3, 0.3, 2.5],
+      "color": "0x3a2a5a",
+      "position": [5, 0.15, 2],
+      "roughness": 0.3,
+      "metalness": 0.2
+    }
+  ],
+  "camera": {
+    "position": [0, 3.5, 8],
+    "target": [0, 1.2, -1],
+    "autoRotate": false
+  },
+  "exposure": 1.0
+}

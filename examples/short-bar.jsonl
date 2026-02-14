@@ -1,0 +1,26 @@
+{"event":"clear","sleep":0.3}
+{"event":"camera","pos":{"x":0,"y":5,"z":5},"lookAt":{"x":0,"y":0.5,"z":0},"duration":500,"sleep":0.5}
+{"event":"spawn","id":"m1","model":"worker-121","animation":"Standing_Idle","pos":{"x":-1.5,"y":0,"z":0.4},"sleep":0.2}
+{"event":"spawn","id":"m2","model":"worker-1290","animation":"Being_Bashful_While_Standing","pos":{"x":0,"y":0,"z":0.4},"sleep":0.2}
+{"event":"spawn","id":"m3","model":"worker-166","animation":"Thinking_While_Standing","pos":{"x":1.5,"y":0,"z":0.4},"sleep":0.3}
+{"event":"face","id":"m1","target":"m2","sleep":0.2}
+{"event":"face","id":"m2","target":"m1","sleep":0.2}
+{"event":"face","id":"m3","target":"m2","sleep":0.2}
+{"event":"camera","pos":{"x":0,"y":2.8,"z":5.5},"lookAt":{"x":0,"y":1,"z":0},"duration":1500,"sleep":1.2}
+{"event":"camera","pos":{"x":-1,"y":2,"z":3.5},"lookAt":{"x":-1.5,"y":1.2,"z":0.3},"duration":800,"sleep":0.3}
+{"event":"say","id":"m1","text":"bro you look rough. what happened","duration":2000,"sleep":2.3}
+{"event":"camera","pos":{"x":0.3,"y":2,"z":3.5},"lookAt":{"x":0,"y":1.2,"z":0.3},"duration":800,"sleep":0.3}
+{"event":"anim","id":"m2","animation":"Covering_Face_In_Shame_After_Defeat","sleep":0.3}
+{"event":"say","id":"m2","text":"got rugged. again.","duration":1500,"sleep":1.8}
+{"event":"camera","pos":{"x":2,"y":2.3,"z":2},"lookAt":{"x":-1.5,"y":1.2,"z":0.3},"duration":1200,"sleep":0.5}
+{"event":"anim","id":"m3","animation":"Acknowledging_Gesture","sleep":0.3}
+{"event":"say","id":"m3","text":"how many times is that this month","duration":2000,"sleep":2.3}
+{"event":"camera","pos":{"x":0,"y":0.8,"z":4},"lookAt":{"x":0,"y":2,"z":0},"duration":1500,"sleep":0.5}
+{"event":"say","id":"m2","text":"four. but who's counting","duration":1800,"sleep":2.1}
+{"event":"anim","id":"m1","animation":"Laughing_While_Standing","sleep":0.5}
+{"event":"camera","pos":{"x":-1,"y":2,"z":3.5},"lookAt":{"x":-1.5,"y":1.2,"z":0.3},"duration":800,"sleep":0.3}
+{"event":"say","id":"m1","text":"mfer you are counting. that's the problem","duration":2200,"sleep":2.5}
+{"event":"anim","id":"m3","animation":"High_Enthusiasm_Fist_Pump","sleep":0.3}
+{"event":"camera","pos":{"x":1,"y":2,"z":3.5},"lookAt":{"x":1.5,"y":1.2,"z":0.3},"duration":800,"sleep":0.3}
+{"event":"say","id":"m3","text":"next one's the one. always is","duration":2000,"sleep":2.3}
+{"event":"camera","pos":{"x":0,"y":3,"z":6},"lookAt":{"x":0,"y":1,"z":0},"autoRotate":true,"autoRotateSpeed":0.5,"duration":2000,"sleep":3.0}

@@ -1,0 +1,27 @@
+# Downloaded 3D models (auto-cached from mfers API)
+models/
+
+# Generated video output
+output/
+
+# Node modules
+node_modules/
+
+# Runtime state files
+state.json
+director-state.json
+events.jsonl
+video-request/requests.json
+
+# Piper TTS voice files (downloaded on demand)
+voices/*.onnx
+voices/*.onnx.json
+
+# OS files
+.DS_Store
+
+# Skybox textures (large binary files)
+skyboxes/
+
+# Data directory (runtime)
+data/

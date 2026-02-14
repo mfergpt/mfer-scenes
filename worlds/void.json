@@ -1,0 +1,30 @@
+{
+  "name": "void",
+  "description": "Dark void with studio lighting + HDRI reflections.",
+  "background": "#3a3a55",
+  "fog": 0.02,
+  "envMap": "skyboxes/studio_small_09_1k.hdr",
+  "envMapIntensity": 1.2,
+  "lighting": "studio",
+  "ground": {
+    "type": "grid",
+    "color": "0x5555aa",
+    "size": 20,
+    "divisions": 40,
+    "unlit": true
+  },
+  "camera": {
+    "position": [
+      0,
+      2.5,
+      5
+    ],
+    "target": [
+      0,
+      1.2,
+      0
+    ],
+    "autoRotate": false
+  },
+  "exposure": 1.0
+}

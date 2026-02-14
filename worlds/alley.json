@@ -1,0 +1,87 @@
+{
+  "name": "alley",
+  "description": "Dark urban alley \u2014 shady deals, secrets, underground vibes",
+  "skybox": "skyboxes/urban_alley_01_1k.hdr",
+  "fog": 0.02,
+  "lighting": {
+    "ambient": {
+      "color": "0x1a1a2a",
+      "intensity": 2.0
+    },
+    "hemi": {
+      "sky": "0x222233",
+      "ground": "0x111118",
+      "intensity": 1.4
+    },
+    "key": {
+      "color": "0xffcc88",
+      "intensity": 5.4,
+      "pos": [
+        -2,
+        6,
+        2
+      ],
+      "shadow": true
+    },
+    "fill": {
+      "color": "0x4466aa",
+      "intensity": 2.1,
+      "pos": [
+        3,
+        3,
+        2
+      ]
+    },
+    "rim": {
+      "color": "0xffaa44",
+      "intensity": 2.1,
+      "pos": [
+        0,
+        3,
+        -4
+      ]
+    },
+    "points": [
+      {
+        "color": "0xff8844",
+        "intensity": 3.3,
+        "pos": [
+          -3,
+          3,
+          0
+        ],
+        "distance": 10.0
+      },
+      {
+        "color": "0x4488ff",
+        "intensity": 1.7,
+        "pos": [
+          0,
+          2,
+          5
+        ],
+        "distance": 13.0
+      }
+    ]
+  },
+  "ground": {
+    "type": "solid",
+    "color": "0x737382",
+    "size": 16,
+    "roughness": 0.95
+  },
+  "camera": {
+    "position": [
+      0,
+      2.2,
+      5
+    ],
+    "target": [
+      0,
+      1.2,
+      0
+    ],
+    "autoRotate": false
+  },
+  "exposure": 1.0
+}

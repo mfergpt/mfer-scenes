@@ -1,0 +1,137 @@
+{
+  "name": "night-street",
+  "description": "Neon city street \u2014 late night convos, cyberpunk vibes",
+  "background": "#302c43",
+  "fog": 0.015,
+  "lighting": "neon",
+  "ground": {
+    "type": "solid",
+    "color": "0x8a8aad",
+    "size": 20,
+    "roughness": 0.4
+  },
+  "primitives": [
+    {
+      "shape": "box",
+      "size": [
+        0.15,
+        4,
+        0.15
+      ],
+      "color": "0xbabadc",
+      "position": [
+        -3,
+        2,
+        -2
+      ],
+      "metalness": 0.5
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.15,
+        4,
+        0.15
+      ],
+      "color": "0xbabadc",
+      "position": [
+        3,
+        2,
+        -2
+      ],
+      "metalness": 0.5
+    },
+    {
+      "shape": "sphere",
+      "size": [
+        0.15,
+        8,
+        8
+      ],
+      "color": "0xffffe6",
+      "position": [
+        -3,
+        4.2,
+        -2
+      ],
+      "emissive": "0xffaa44",
+      "emissiveIntensity": 2.0
+    },
+    {
+      "shape": "sphere",
+      "size": [
+        0.15,
+        8,
+        8
+      ],
+      "color": "0xffffe6",
+      "position": [
+        3,
+        4.2,
+        -2
+      ],
+      "emissive": "0xffaa44",
+      "emissiveIntensity": 2.0
+    },
+    {
+      "shape": "plane",
+      "size": [
+        20,
+        6
+      ],
+      "color": "0x7979a3",
+      "position": [
+        0,
+        3,
+        -4
+      ],
+      "roughness": 0.7
+    },
+    {
+      "shape": "box",
+      "size": [
+        1.5,
+        0.6,
+        0.05
+      ],
+      "color": "0xff36ff",
+      "position": [
+        -2,
+        3.5,
+        -3.9
+      ],
+      "emissive": "0xff0066",
+      "emissiveIntensity": 1.5
+    },
+    {
+      "shape": "box",
+      "size": [
+        1.2,
+        0.4,
+        0.05
+      ],
+      "color": "0x36ffff",
+      "position": [
+        1.5,
+        2.8,
+        -3.9
+      ],
+      "emissive": "0x00ccff",
+      "emissiveIntensity": 1.5
+    }
+  ],
+  "camera": {
+    "position": [
+      0,
+      2,
+      5.5
+    ],
+    "target": [
+      0,
+      1.2,
+      0
+    ],
+    "autoRotate": false
+  },
+  "exposure": 1.0
+}
