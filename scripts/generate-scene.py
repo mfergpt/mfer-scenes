@@ -34,6 +34,8 @@ def ensure_model(identifier):
     """Ensure a model is available. Downloads if needed. Returns model name."""
     if identifier == 'mfergpt':
         return 'mfergpt'
+    if identifier == 'sartoshi':
+        return 'sartoshi'
     try:
         mfer_id = int(identifier)
         if 0 <= mfer_id <= MAX_MFER_ID:
@@ -53,6 +55,9 @@ def parse_characters_from_prompt(prompt):
     # Match "mfergpt" or "mferGPT"
     if re.search(r'\bmfergpt\b', prompt, re.IGNORECASE):
         characters.append('mfergpt')
+    # Match "sartoshi"
+    if re.search(r'\bsartoshi\b', prompt, re.IGNORECASE):
+        characters.append('sartoshi')
     return characters
 
 def get_random_mfer_id(exclude=None):
@@ -63,6 +68,27 @@ def get_random_mfer_id(exclude=None):
         if mid not in exclude:
             return mid
     return random.randint(0, MAX_MFER_ID)
+
+
+def get_smart_mfer_ids(prompt, num_characters, model="sonnet", exclude=None):
+    """Use LLM to analyze prompt and pick trait-appropriate mfers.
+    Returns list of mfer IDs."""
+    try:
+        pick_script = os.path.join(SCENES_DIR, 'scripts', 'pick-mfer.py')
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("pick_mfer", pick_script)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.smart_pick(prompt, num_characters, model, exclude)
+    except Exception as e:
+        print(f"⚠️ Smart pick failed ({e}), using random", file=sys.stderr)
+        ids = []
+        exclude = exclude or set()
+        for _ in range(num_characters):
+            mid = get_random_mfer_id(exclude)
+            ids.append(mid)
+            exclude.add(mid)
+        return ids
 
 def get_local_models():
     models = []
@@ -235,10 +261,16 @@ One JSON object per line. Every event MUST have "event" field. Add "sleep" field
 - Visible area: x=-3 to x=3, z=0 to z=2
 - Standard positions: x=-1.5 (left), x=0 (center), x=1.5 (right)
 - Offscreen positions (for walk-in only): x=-5 (left), x=5 (right)
-- For 3+ characters: x=-2, x=-0.7, x=0.7, x=2
+- For 3 characters: x=-2, x=0, x=2
+- For 4 characters: x=-2, x=-0.7, x=0.7, x=2
+- For 5 characters: x=-3, x=-1.5, x=0, x=1.5, x=3
+- For 6+ characters: spread evenly from x=-3.5 to x=3.5 (e.g. 6 chars: x=-3.5, -2.1, -0.7, 0.7, 2.1, 3.5)
+- For 8+ characters: spread from x=-4.5 to x=4.5
+- SCALE POSITIONS WITH CHARACTER COUNT — more characters = wider spread. Never bunch them together.
 - Characters at z=0.3-0.5
 - NEVER overlap — each character needs their own x position
 - The main mferGPT robot is special: if "mfergpt" is in the character list, spawn it like any other character (it's a robot model). If NOT in the character list but mentioned in the prompt, use "status" events for the overlay robot.
+- "sartoshi" is the creator of mfers — a special custom model. If "sartoshi" is in the character list, spawn with model "sartoshi". Treat sartoshi as a legendary/respected figure in the mfers universe.
 
 ## Camera Presets (mix these for cinematic variety!)
 
@@ -593,6 +625,7 @@ def parse_dsl(output):
             events.append(evt)
 
     # Auto-frame camera to ensure all characters are visible
+    events = auto_spread_positions(events)
     events = auto_frame_camera(events)
     return events
 
@@ -781,6 +814,30 @@ def resolve_animation(name, used_anims=None):
     return name  # return as-is, might be a real name
 
 
+def auto_spread_positions(events):
+    """Ensure spawned characters are spread out enough to be visible.
+    If LLM bunched characters together, redistribute them evenly."""
+    spawns = [(i, evt) for i, evt in enumerate(events) if evt.get('event') == 'spawn' and 'pos' in evt]
+    if len(spawns) < 3:
+        return events  # 1-2 characters are fine
+
+    num = len(spawns)
+    xs = [evt['pos'].get('x', 0) for _, evt in spawns]
+    spread = max(xs) - min(xs)
+    min_spread = num * 0.8  # at least 0.8 units per character
+
+    if spread < min_spread:
+        # Redistribute evenly
+        half = min_spread / 2
+        new_xs = []
+        for j in range(num):
+            new_xs.append(round(-half + (min_spread * j / (num - 1)), 1))
+        for j, (idx, evt) in enumerate(spawns):
+            events[idx]['pos']['x'] = new_xs[j]
+
+    return events
+
+
 def auto_frame_camera(events):
     """Insert/adjust camera to ensure all spawned characters are in frame.
     After all initial spawns, adds a camera event that frames everyone."""
@@ -805,13 +862,22 @@ def auto_frame_camera(events):
     center_x = (min_x + max_x) / 2
 
     # Camera distance scales with spread — ensure all chars visible with padding
-    padding = 1.5
+    num_chars = len(spawn_positions)
+    padding = 2.0
     z_dist = max(4.5, spread * 1.2 + padding)
-    z_dist = min(z_dist, 8)  # don't go too far
+    # Scale camera height and distance for large groups
+    y_height = 2.8
+    if num_chars >= 6:
+        z_dist = max(z_dist, spread * 1.3 + 3.0)
+        y_height = 3.5
+    if num_chars >= 10:
+        z_dist = max(z_dist, spread * 1.4 + 4.0)
+        y_height = 4.5
+    z_dist = min(z_dist, 15)  # hard cap but generous for large groups
 
     frame_cam = {
         "event": "camera",
-        "pos": {"x": round(center_x, 1), "y": 2.8, "z": round(z_dist, 1)},
+        "pos": {"x": round(center_x, 1), "y": round(y_height, 1), "z": round(z_dist, 1)},
         "lookAt": {"x": round(center_x, 1), "y": 1.0, "z": 0},
         "duration": 1500,
         "sleep": 1.0
@@ -884,8 +950,11 @@ def validate_events(events, requested_models=None):
             evt['animation'] = resolve_animation(evt['animation'], used_so_far)
         
         if e == 'spawn':
+            # Always use real mfer models — strip any raw traits the LLM may have output
+            if 'traits' in evt:
+                del evt['traits']
             # Enforce requested models in spawn order
-            if 'traits' not in evt and requested_models and spawn_index < len(requested_models):
+            if requested_models and spawn_index < len(requested_models):
                 evt['model'] = requested_models[spawn_index]
             spawn_index += 1
             spawned_ids.add(evt['id'])
@@ -1073,81 +1142,42 @@ def main():
     # Build prompt
     system = build_system_prompt(args.style)
     
-    # ---- STEP 1: Detect trait-based prompt BEFORE downloading models ----
-    trait_map_path = os.path.join(SCENES_DIR, 'data', 'trait-map.json')
-    use_traits = False
-    trait_values_in_prompt = []
-    
-    # Parse mfer IDs from prompt first
+    # ---- STEP 1: Parse character IDs from prompt or pick smart models ----
+    # ALWAYS use real mfer models (pick-mfer.py → CDN download). Never use raw traits.
     char_ids = []
     if args.characters:
         char_ids = [c.strip() for c in args.characters.split(',') if c.strip()]
     else:
         char_ids = parse_characters_from_prompt(args.prompt)
     
-    if os.path.exists(trait_map_path) and not char_ids:
-        import json as _json
-        with open(trait_map_path) as f:
-            _tmap = _json.load(f)
-        # Flatten all trait values + generate word-order variations for matching
-        all_trait_vals = {}
-        for cat, vals in _tmap.items():
-            if cat.startswith('_'): continue
-            for val in vals:
-                all_trait_vals[val.lower()] = (cat, val)
-                # Also match reversed word order: "purple cap" matches "cap purple"
-                words = val.lower().split()
-                if len(words) == 2:
-                    all_trait_vals[f"{words[1]} {words[0]}"] = (cat, val)
-                # Also match plurals: "purple caps" -> "cap purple"
-                if len(words) >= 1:
-                    all_trait_vals[val.lower() + 's'] = (cat, val)
-                    if len(words) == 2:
-                        all_trait_vals[f"{words[1]}s {words[0]}"] = (cat, val)
-                        all_trait_vals[f"{words[1]} {words[0]}s"] = (cat, val)
-        
-        prompt_lower = args.prompt.lower()
-        for val_name, (cat, val) in all_trait_vals.items():
-            if val_name in prompt_lower:
-                trait_values_in_prompt.append((cat, val))
-        # Deduplicate by category
-        seen_cats = set()
-        deduped = []
-        for cat, val in trait_values_in_prompt:
-            if cat not in seen_cats:
-                deduped.append((cat, val))
-                seen_cats.add(cat)
-        trait_values_in_prompt = deduped
-        
-        if trait_values_in_prompt:
-            use_traits = True
-            print(f"🎨 Trait mode: detected {trait_values_in_prompt}", file=sys.stderr)
-    
-    # ---- STEP 2: Download models only if NOT using traits ----
+    # ---- STEP 2: Download models (always use real mfer GLBs) ----
     char_models = []
     used_ids = set()
     
-    if not use_traits:
-        for c in char_ids:
-            model = ensure_model(c)
-            if model:
-                char_models.append(model)
-                try: used_ids.add(int(c))
-                except: pass
-        
-        if not char_models:
+    for c in char_ids:
+        model = ensure_model(c)
+        if model:
+            char_models.append(model)
+            try: used_ids.add(int(c))
+            except: pass
+    
+    if not char_models:
+        # Guess character count from prompt
+        num_chars = None
+        num_match = re.search(r'(\d+)\s*mfers?', args.prompt, re.IGNORECASE)
+        word_nums = {'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6}
+        word_match = re.search(r'(two|three|four|five|six)\s*mfers?', args.prompt, re.IGNORECASE)
+        if num_match:
+            num_chars = min(int(num_match.group(1)), 30)  # cap at 30 for performance
+        elif word_match:
+            num_chars = word_nums.get(word_match.group(1).lower(), 2)
+        else:
             num_chars = random.randint(2, 4)
-            for _ in range(num_chars):
-                mid = get_random_mfer_id(exclude=used_ids)
-                model = download_model(mid)
-                if model:
-                    char_models.append(model)
-                    used_ids.add(mid)
-        # If prompt implies extra characters, add randoms
-        extra_roles = set(re.findall(r'\b(?:dealer|friend|stranger|someone|visitor|guest|boss|teacher|bartender|chef|driver|partner|rival)\b', args.prompt, re.IGNORECASE))
-        extra_needed = min(len(extra_roles), 2)
-        for _ in range(extra_needed):
-            mid = get_random_mfer_id(exclude=used_ids)
+        
+        # Use LLM-based smart picker — analyzes prompt for character traits,
+        # matches against 10k mfer metadata, returns real mfer IDs
+        smart_ids = get_smart_mfer_ids(args.prompt, num_chars, model=args.model, exclude=used_ids)
+        for mid in smart_ids:
             model = download_model(mid)
             if model:
                 char_models.append(model)
@@ -1155,66 +1185,21 @@ def main():
     
     # Build character description for LLM
     char_descriptions = []
-    trait_instructions = ""
-    
-    if use_traits:
-        # Parse how many mfers from prompt (e.g. "5 mfers", "three mfers")
-        num_match = re.search(r'(\d+)\s*mfers?', args.prompt, re.IGNORECASE)
-        word_nums = {'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8}
-        word_match = re.search(r'(two|three|four|five|six|seven|eight)\s*mfers?', args.prompt, re.IGNORECASE)
-        if num_match:
-            num_chars = min(int(num_match.group(1)), 8)
-        elif word_match:
-            num_chars = word_nums.get(word_match.group(1).lower(), 3)
+    for m in char_models:
+        if m == 'mfergpt':
+            char_descriptions.append('mfergpt (the mferGPT robot)')
+        elif m == 'sartoshi':
+            char_descriptions.append('sartoshi (the creator of mfers - a special custom model)')
         else:
-            num_chars = 3
-        
-        # Build traits dict from detected traits
-        detected_traits = {}
-        for cat, val in trait_values_in_prompt:
-            detected_traits[cat] = val
-        
-        traits_json = json.dumps(detected_traits)
-        trait_instructions = f"""
-## TRAIT-BASED SPAWNING
-Instead of using "model" in spawn events, use "traits" to create custom mfers.
-Each spawn should have: {{"event":"spawn","id":"m1","traits":{traits_json},"animation":"Standing_Idle","pos":{{"x":-1.5,"z":0.4}},"sleep":0.3}}
-
-Available trait categories and values:
-- type: "plain mfer", "charcoal mfer", "zombie mfer", "alien mfer", "ape mfer"
-- eyes: "regular eyes", "nerd glasses", "shades", "purple shades", "3D glasses", "vr", "eye mask"
-- headphones: "black headphones", "white headphones", "pink headphones", "red headphones", "blue headphones", "green headphones", "gold headphones"
-- mouth: "smile", "flat"
-- smoke: "cig black", "cig white", "pipe"
-- hat under headphones: "beanie", "cap monochrome", "cap purple", "bandana blue", "bandana red", etc.
-- hat over headphones: "cowboy hat", "hoodie", "pilot helmet", "top hat"
-- short hair: "mohawk black/blue/green/pink/purple/red/yellow", "messy black/purple/red/yellow"
-- long hair: "long hair black", "long hair yellow"
-- beard: "full beard"
-- chain: "silver chain", "gold chain"
-- shirt: "collared shirt blue/green/pink/turquoise/white/yellow", "hoodie down blue/gray/green/pink/red/white"
-- 4:20 watch: various watch styles
-
-The user wants {num_chars} mfers with these traits: {traits_json}
-You can vary some traits between characters for variety (different headphone colors, different body types, etc.) while keeping the requested traits consistent.
-Do NOT use "model" field — use "traits" field for all spawns.
-"""
-        char_descriptions = [f"custom trait mfer x{num_chars}"]
-    else:
-        for m in char_models:
-            if m == 'mfergpt':
-                char_descriptions.append('mfergpt (the mferGPT robot)')
-            else:
-                char_descriptions.append(m)
+            char_descriptions.append(m)
     
     user_msg = f"""Generate a mfer scene script.
 
 User prompt: "{args.prompt}"
 World: {args.world}
 Style: {args.style}
-{"Character models to use (USE THESE EXACT model names in spawn events): " + ', '.join(char_descriptions) if not use_traits else ""}
-{f"Number of characters: {len(char_models)}" if not use_traits else ""}
-{trait_instructions}
+Character models to use (USE THESE EXACT model names in spawn events): {', '.join(char_descriptions)}
+Number of characters: {len(char_models)}
 First, briefly plan the scene (2-3 lines): what's the setup, what happens, what's the punchline/ending? Fill in any gaps the user left vague — give characters personality, add funny details, make it feel like a real short film.
 
 Then output the JSONL events. Start JSONL output with a line containing only "---JSONL---" so I can parse it.
@@ -1227,7 +1212,7 @@ Plan:"""
     if is_local:
         # Compact prompt: just examples + minimal instructions
         examples_text = get_examples(args.style)
-        char_list = ', '.join(char_descriptions) if not use_traits else f"custom trait mfers"
+        char_list = ', '.join(char_descriptions)
         compact_system = f"""Output a 3D scene script as JSONL (one JSON object per line). Follow the examples exactly.
 
 ## Characters to use: {char_list}
@@ -1272,6 +1257,7 @@ Plan:"""
         output = call_llm(full_prompt, args.model)
         events = parse_events(output)
         events = validate_events(events, requested_models=char_models)
+        events = auto_spread_positions(events)
         events = auto_frame_camera(events)
         
         if events:
@@ -1324,6 +1310,7 @@ You are improving a 3D mfer scene script. The scene works but needs more detail.
         refine_output = call_llm(refine_prompt, args.model)
         refined_events = parse_events(refine_output)
         refined_events = validate_events(refined_events, requested_models=char_models)
+        refined_events = auto_spread_positions(refined_events)
         refined_events = auto_frame_camera(refined_events)
         
         if refined_events and len(refined_events) > len(events):

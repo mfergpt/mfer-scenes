@@ -117,6 +117,10 @@ def sanitize_tts_text(text):
         text = text.replace(old, new)
     # Strip any remaining non-ASCII that might cause issues
     text = text.encode('ascii', 'ignore').decode('ascii')
+    # Fix TTS pronunciation: "ai" alone reads as "eye", spell it out
+    import re
+    text = re.sub(r'\bai\b', 'A.I.', text, flags=re.IGNORECASE)
+    text = re.sub(r'\bais\b', 'A.I.s', text, flags=re.IGNORECASE)
     return text
 
 
@@ -269,7 +273,9 @@ def main():
     # Mix all voices together
     n_voice = len(voice_clips)
     all_voice_inputs = '[base]' + ''.join(mix_inputs)
-    filters.append(f'{all_voice_inputs}amix=inputs={n_voice + 1}:duration=first:dropout_transition=0[voices]')
+    filters.append(f'{all_voice_inputs}amix=inputs={n_voice + 1}:duration=first:dropout_transition=0:normalize=0[voices_raw]')
+    # Boost voice mix (amix with normalize=0 preserves levels, then we amplify)
+    filters.append(f'[voices_raw]volume=3.0[voices]')
 
     # Add BGM if present
     if bgm_input_idx is not None:

@@ -14,12 +14,14 @@ WORLD=""
 STYLE="short"
 LLM_MODEL="gemma3:12b"
 CHARACTERS=""
+TITLE_OVERRIDE=""
 for arg in "$@"; do
   case "$arg" in
     --world=*) WORLD="${arg#*=}" ;;
     --style=*) STYLE="${arg#*=}" ;;
     --model=*) LLM_MODEL="${arg#*=}" ;;
     --characters=*) CHARACTERS="${arg#*=}" ;;
+    --title=*) TITLE_OVERRIDE="${arg#*=}" ;;
   esac
 done
 
@@ -31,13 +33,15 @@ if [ -z "$WORLD" ]; then
   echo "🎲 Random world selected: $WORLD"
 fi
 
-# Resolve world file
-WORLD_FILE="worlds/${WORLD}.json"
-if [ ! -f "$WORLD_FILE" ]; then
-  echo "❌ World not found: $WORLD_FILE"
-  echo "Available:"
-  ls worlds/*.json | sed 's/.*\//  /' | sed 's/\.json//'
-  exit 1
+# Resolve world file (skip check if "auto" — generate-scene.py handles it)
+if [ "$WORLD" != "auto" ]; then
+  WORLD_FILE="worlds/${WORLD}.json"
+  if [ ! -f "$WORLD_FILE" ]; then
+    echo "❌ World not found: $WORLD_FILE"
+    echo "Available:"
+    ls worlds/*.json | sed 's/.*\//  /' | sed 's/\.json//'
+    exit 1
+  fi
 fi
 
 SLUG=$(echo "$PROMPT" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | cut -c1-40 | sed 's/-*$//')
@@ -80,6 +84,23 @@ if ! curl -s -o /dev/null http://localhost:8091/ 2>/dev/null; then
 fi
 
 # Step 3: Capture video
+# If world was "auto", extract the world from the generated JSONL
+if [ -z "${WORLD_FILE:-}" ]; then
+  RESOLVED_WORLD=$(python3 -c "
+import json
+with open('$SCENE_FILE') as f:
+    for line in f:
+        evt = json.loads(line)
+        if evt.get('type') == 'world':
+            print(evt.get('name', 'void'))
+            break
+    else:
+        print('void')
+")
+  WORLD_FILE="worlds/${RESOLVED_WORLD}.json"
+  echo "🌍 Resolved world from script: $RESOLVED_WORLD"
+fi
+
 echo ""
 echo "🎥 Capturing video..."
 node scripts/capture-scene.js "$SCENE_FILE" \
@@ -106,7 +127,22 @@ else
   echo "  ⚠️ Audio failed, continuing without audio"
 fi
 
-# Step 5: Re-encode for social media compatibility
+# Step 5: Title card overlay (first 1 second, Sartoshi script font)
+echo ""
+echo "🎬 Adding title card..."
+if [ -n "$TITLE_OVERRIDE" ]; then
+  TITLE_TEXT="$TITLE_OVERRIDE"
+else
+  TITLE_TEXT="$PROMPT"
+fi
+TITLED_FILE="${VIDEO_FILE%.mp4}-titled.mp4"
+if python3 scripts/add-title.py "$VIDEO_FILE" "$TITLED_FILE" "$TITLE_TEXT" 2>&1; then
+  mv "$TITLED_FILE" "$VIDEO_FILE"
+else
+  echo "  ⚠️ Title card failed, continuing without"
+fi
+
+# Step 6: Re-encode for social media compatibility
 echo ""
 echo "📦 Re-encoding for social media..."
 ffmpeg -y -i "$VIDEO_FILE" -c:v libx264 -crf 18 -preset fast \
